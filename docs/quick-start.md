@@ -160,6 +160,78 @@ const pullquoteElement = createReactElementSpec(
 );
 ```
 
+## Fields defined by a fetched schema
+
+Use `createDynamicField` when field definitions are not known until after the
+editor has been created. It reserves a container and generic text/rich-text node
+types in the initial ProseMirror schema; no editor schema rebuild is needed.
+
+```tsx
+import {
+  createDynamicField,
+  DynamicFieldsView,
+} from "@guardian/prosemirror-elements";
+import type { DynamicFieldDefinition } from "@guardian/prosemirror-elements";
+
+const fieldDescriptions = {
+  customData: createDynamicField({ absentOnEmpty: true }),
+};
+
+const fetchedDefinitions: DynamicFieldDefinition[] = [
+  { id: "heading", dataType: "text", name: "Heading" },
+  {
+    id: "details",
+    dataType: "richText",
+    name: "Details",
+    description: "Additional information",
+  },
+];
+
+// Inside the element's React component, once the application has fetched definitions:
+<DynamicFieldsView field={fields.customData} schema={fetchedDefinitions} />;
+```
+
+The consuming application owns HTTP requests and loading state. Pass `undefined`
+while loading or when no schema is defined. The renderer displays schema errors
+and renders fields in definition order, using `name` (or `id`) as the label.
+Rich-text children use the existing default rich-text editor.
+
+The external value remains a JSON **string**, for example:
+
+```json
+{"heading":"Example","details":"<p>Some <strong>formatted</strong> text</p>"}
+```
+
+Values are matched by `id`; text values are literal strings and rich-text values
+are HTML. Missing keys produce empty editors and are omitted from the JSON until
+populated. Keys not present in the fetched schema are preserved, including
+non-string values. Matching keys must contain strings. Malformed JSON, non-object
+JSON, duplicate/empty IDs, and changing the type of an existing field are rejected.
+Removing a definition hides its editor without deleting its saved content.
+An absent `customData` stays absent when `absentOnEmpty` is enabled.
+
+For a non-React renderer, call `fields.customData.view.setSchema(definitions)`,
+read its `fields` array, and use `subscribe` to observe changes (the returned
+function unsubscribes). Each child exposes the usual `value`, `view`, and `update`
+members, plus its `definition`. Call `setSchema` outside the NodeView render/update
+cycle because it can dispatch a document transaction. The React renderer handles
+this scheduling and cleanup.
+
+**Collaboration:** the application must coordinate schema initialisation once per
+shared atom and synchronize that transaction before other clients install their
+definitions or begin editing. Installing missing fields inserts document nodes;
+independent simultaneous initialisation is not supported. Once initialised,
+text/rich-text editing uses ordinary ProseMirror content steps, not last-write-wins
+JSON attribute updates. Schema installation is excluded from undo history.
+Use individual child updates for editing; `view.update(json)` is a bulk replacement.
+
+The built-in `createContentAtomElement` accepts an optional second callback,
+`fetchContentAtomSchema(atomType, id)`, returning
+`Promise<readonly DynamicFieldDefinition[] | undefined>`. Existing one-argument
+usage remains supported. The form fetches definitions when atom identity changes,
+ignores stale schema responses, and reports schema-fetch failures without removing
+the standard atom controls.
+
 ## Where to keep our element
 By convention, we’ve defined and kept our elements in `src/elements`. Let’s add our pullquote there, in `src/elements/example-pullquote/ExamplePullquote.tsx`, and export the element we’ve just created:
 ```ts

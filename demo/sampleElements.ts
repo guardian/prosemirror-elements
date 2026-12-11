@@ -425,6 +425,15 @@ export const sampleInteractiveAtom = {
   isMandatory: "true",
 };
 
+export const sampleDynamicContentAtom = {
+  id: "demo/dynamic-schema-atom",
+  atomType: "interactive",
+  customData: JSON.stringify({
+    heading: "A dynamically defined heading",
+    details: "<p>Saved details with <strong>rich text</strong> formatting.</p>",
+  }),
+};
+
 export const sampleComment = {
   source: "Guardian Discussion",
   discussionKey: "/p/6ey2y",

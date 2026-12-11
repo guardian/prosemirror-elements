@@ -5,6 +5,7 @@ import type {
   Schema,
 } from "prosemirror-model";
 import type { FieldValidationErrors } from "../elementSpec";
+import { getDynamicFieldValue } from "../fieldViews/DynamicFieldView";
 import {
   createNodesForFieldValues,
   getElementNameFromNode,
@@ -191,9 +192,10 @@ export const getFieldValuesFromNode = <
 
     if (
       (fieldDescription.type === "richText" ||
-        fieldDescription.type === "text") &&
+        fieldDescription.type === "text" ||
+        fieldDescription.type === "dynamic") &&
       fieldDescription.absentOnEmpty &&
-      !node.textContent
+      !(fieldDescription.type === "dynamic" ? value : node.textContent)
     ) {
       return;
     }
@@ -224,6 +226,9 @@ export const getFieldValueFromNode = <
   }
   if (fieldDescription.type === "text") {
     return getValuesFromTextContentNode(node);
+  }
+  if (fieldDescription.type === "dynamic") {
+    return getDynamicFieldValue(node, serializer);
   }
   if (fieldDescription.type === "repeater") {
     const values = [] as unknown[];

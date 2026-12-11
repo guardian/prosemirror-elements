@@ -84,7 +84,7 @@ export abstract class ProseMirrorFieldView extends FieldView<string> {
     selection?: Selection,
     storedMarks?: readonly Mark[] | null
   ) {
-    if (!node.hasMarkup(this.node.type)) {
+    if (node.type !== this.node.type) {
       return false;
     }
 
