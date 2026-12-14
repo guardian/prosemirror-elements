@@ -112,7 +112,7 @@ export const getNodeSpecForField = (
 
   switch (field.type) {
     case "dynamic":
-      return getDynamicFieldNodeSpec(nodeName, fieldGroupName);
+      return getDynamicFieldNodeSpec(nodeName, fieldGroupName, field.attrs);
     case "text": {
       return {
         [nodeName]: {

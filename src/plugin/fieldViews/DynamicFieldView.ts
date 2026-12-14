@@ -1,6 +1,12 @@
 import { isEqual } from "lodash";
 import { closeHistory } from "prosemirror-history";
-import type { Mark, Node, NodeSpec, NodeType } from "prosemirror-model";
+import type {
+  AttributeSpec,
+  Mark,
+  Node,
+  NodeSpec,
+  NodeType,
+} from "prosemirror-model";
 import { DOMParser, DOMSerializer } from "prosemirror-model";
 import type { Selection } from "prosemirror-state";
 import type { DecorationSource, EditorView } from "prosemirror-view";
@@ -25,6 +31,8 @@ export type DynamicFieldDefinition = {
 export interface DynamicFieldDescription extends BaseFieldDescription<string> {
   type: "dynamic";
   absentOnEmpty?: boolean;
+  // Add additional attributes to the node representing this field.
+  attrs?: Record<string, AttributeSpec>;
 }
 
 export const createDynamicField = (
@@ -114,7 +122,8 @@ const createChildNode = (
 
 export const getDynamicFieldNodeSpec = (
   nodeName: string,
-  group: string
+  group: string,
+  attrs?: Record<string, AttributeSpec>
 ): Record<string, NodeSpec> => {
   const textName = `${nodeName}__text`;
   const richTextName = `${nodeName}__richText`;
@@ -145,7 +154,7 @@ export const getDynamicFieldNodeSpec = (
     [nodeName]: {
       group,
       content: `(${textName}|${richTextName})*`,
-      attrs: { initialValue: { default: "" } },
+      attrs: { ...attrs, initialValue: { default: "" } },
       toDOM: (node) => [
         "div",
         {
@@ -386,7 +395,10 @@ export class DynamicFieldView extends FieldView<string> {
       this.outerView.state.tr.replaceWith(
         pos,
         pos + this.node.nodeSize,
-        this.node.type.create({ initialValue: value }, children)
+        this.node.type.create(
+          { ...this.node.attrs, initialValue: value },
+          children
+        )
       )
     );
   }

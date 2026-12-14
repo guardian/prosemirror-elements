@@ -6,6 +6,7 @@ import { createDynamicField } from "../../plugin/fieldViews/DynamicFieldView";
 import type { DynamicFieldDefinition } from "../../plugin/fieldViews/DynamicFieldView";
 import { createTextField } from "../../plugin/fieldViews/TextFieldView";
 import { undefinedDropdownValue } from "../../plugin/helpers/constants";
+import { useTyperighterAttrs } from "../helpers/typerighter";
 
 export type ContentAtomData = {
   defaultHtml: string;
@@ -34,5 +35,8 @@ export const contentAtomFields = {
     { text: "Immersive", value: "immersive" },
   ]),
   isMandatory: createCustomField(true, true),
-  customData: createDynamicField({ absentOnEmpty: true }),
+  customData: createDynamicField({
+    absentOnEmpty: true,
+    attrs: useTyperighterAttrs,
+  }),
 };

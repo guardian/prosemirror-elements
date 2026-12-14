@@ -1,6 +1,7 @@
 import { collab, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { undo } from "prosemirror-history";
 import { DOMParser, DOMSerializer } from "prosemirror-model";
+import type { AttributeSpec } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { DecorationSet, EditorView } from "prosemirror-view";
 import { createElementSpec } from "../../elementSpec";
@@ -16,12 +17,16 @@ const definitions: DynamicFieldDefinition[] = [
 
 const editors: EditorView[] = [];
 
-const setup = (customData = "", prefix = "Prefix") => {
+const setup = (
+  customData = "",
+  prefix = "Prefix",
+  attrs?: Record<string, AttributeSpec>
+) => {
   let dynamicView: DynamicFieldView | undefined;
   const element = createElementSpec(
     {
       before: createTextField(),
-      customData: createDynamicField({ absentOnEmpty: true }),
+      customData: createDynamicField({ absentOnEmpty: true, attrs }),
       following: createTextField(),
     },
     (_, __, fields) => {
@@ -54,6 +59,27 @@ afterEach(() => {
 });
 
 describe("DynamicFieldView", () => {
+  it("applies optional node attributes and preserves them on updates", () => {
+    const withoutAttrs = setup();
+    expect(withoutAttrs.dynamicView.node.attrs.customAttr).toBeUndefined();
+
+    const editor = setup("", "Prefix", { customAttr: { default: "default" } });
+    expect(editor.dynamicView.node.attrs.customAttr).toBe("default");
+    const pos = editor.dynamicView.offset + 1;
+    editor.view.dispatch(
+      editor.view.state.tr.setNodeMarkup(pos, undefined, {
+        ...editor.dynamicView.node.attrs,
+        customAttr: "changed",
+      })
+    );
+    editor.dynamicView.setSchema(definitions);
+    editor.dynamicView.fields[0].update("Title");
+    editor.dynamicView.update('{"title":"Updated"}');
+    expect(editor.dynamicView.node.attrs.customAttr).toBe("changed");
+    expect(editor.dynamicView.fields[0].value).toBe("Updated");
+    editor.view.state.doc.check();
+  });
+
   it("preserves optional and unresolved JSON values before a schema is supplied", () => {
     expect(setup().getData()).toEqual({
       before: "Prefix",
