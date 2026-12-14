@@ -62,6 +62,10 @@ describe("DynamicFieldView", () => {
   it("applies optional node attributes and preserves them on updates", () => {
     const withoutAttrs = setup();
     expect(withoutAttrs.dynamicView.node.attrs.customAttr).toBeUndefined();
+    withoutAttrs.dynamicView.setSchema(definitions);
+    withoutAttrs.dynamicView.fields.forEach(({ view }) => {
+      expect(view.node.attrs.customAttr).toBeUndefined();
+    });
 
     const editor = setup("", "Prefix", { customAttr: { default: "default" } });
     expect(editor.dynamicView.node.attrs.customAttr).toBe("default");
@@ -73,10 +77,19 @@ describe("DynamicFieldView", () => {
       })
     );
     editor.dynamicView.setSchema(definitions);
+    expect(
+      editor.dynamicView.fields.map(({ view }) => view.node.attrs)
+    ).toEqual([
+      { customAttr: "default", id: "title", dataType: "text" },
+      { customAttr: "default", id: "body", dataType: "richText" },
+    ]);
     editor.dynamicView.fields[0].update("Title");
-    editor.dynamicView.update('{"title":"Updated"}');
+    editor.dynamicView.update('{"title":"Updated","body":"<p>Body</p>"}');
     expect(editor.dynamicView.node.attrs.customAttr).toBe("changed");
     expect(editor.dynamicView.fields[0].value).toBe("Updated");
+    editor.dynamicView.fields.forEach(({ view }) => {
+      expect(view.node.attrs.customAttr).toBe("default");
+    });
     editor.view.state.doc.check();
   });
 

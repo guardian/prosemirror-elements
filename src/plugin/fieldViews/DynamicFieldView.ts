@@ -31,7 +31,7 @@ export type DynamicFieldDefinition = {
 export interface DynamicFieldDescription extends BaseFieldDescription<string> {
   type: "dynamic";
   absentOnEmpty?: boolean;
-  // Add additional attributes to the node representing this field.
+  // Add additional attributes to the field and its child nodes.
   attrs?: Record<string, AttributeSpec>;
 }
 
@@ -131,7 +131,11 @@ export const getDynamicFieldNodeSpec = (
     group,
     content: dataType === "text" ? "text*" : "paragraph+",
     marks: dataType === "text" ? "" : undefined,
-    attrs: { id: { default: "" }, dataType: { default: dataType } },
+    attrs: {
+      ...attrs,
+      id: { default: "" },
+      dataType: { default: dataType },
+    },
     toDOM: (node) => [
       "div",
       {

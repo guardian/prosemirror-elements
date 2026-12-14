@@ -81,14 +81,18 @@ describe("content atom custom data", () => {
     expect(editor.view.dom.querySelector("strong")?.textContent).toBe(
       "Saved body"
     );
-    let customDataNodeFound = false;
+    const typerighterNodes: string[] = [];
     editor.view.state.doc.descendants((node) => {
-      if (node.type.name === "atom__customData") {
-        customDataNodeFound = true;
+      if (node.type.name.startsWith("atom__customData")) {
+        typerighterNodes.push(node.type.name);
         expect(node.attrs.useTyperighter).toBe(true);
       }
     });
-    expect(customDataNodeFound).toBe(true);
+    expect(typerighterNodes).toEqual([
+      "atom__customData",
+      "atom__customData__text",
+      "atom__customData__richText",
+    ]);
   });
 
   it("continues working without a schema callback or returned definitions", async () => {
