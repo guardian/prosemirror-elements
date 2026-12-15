@@ -169,6 +169,18 @@ const mockContentAtomSchema: FetchContentAtomSchema = (_, id) =>
                 },
                 name: "Heading",
                 description: "A text field defined by the mocked schema.",
+                audience: "editorial",
+              },
+              {
+                id: "configuration",
+                dataType: {
+                  text: {
+                    defaultValue: "standard",
+                  },
+                },
+                name: "Configuration",
+                description: "A setting for the atom developer.",
+                audience: "atom-developer",
               },
               {
                 id: "details",
@@ -177,6 +189,15 @@ const mockContentAtomSchema: FetchContentAtomSchema = (_, id) =>
                 },
                 name: "Details",
                 description: "A rich-text field defined by the mocked schema.",
+              },
+              {
+                id: "developerNotes",
+                dataType: {
+                  richText: {},
+                },
+                name: "Developer notes",
+                description: "Rich-text notes for the atom developer.",
+                audience: "atom-developer",
               },
             ]
           : undefined

@@ -274,6 +274,21 @@ describe("DynamicFieldView", () => {
     );
   });
 
+  it("rejects unrecognized audiences without replacing the existing schema", () => {
+    const editor = setup();
+    editor.dynamicView.setSchema(definitions);
+    const invalid = JSON.parse(
+      '{"id":"other","dataType":{"text":{}},"audience":"unknown"}'
+    ) as DynamicFieldDefinition;
+    expect(() => editor.dynamicView.setSchema([invalid])).toThrow(
+      "Invalid or duplicate dynamic field definition"
+    );
+    expect(editor.dynamicView.fields.map(({ name }) => name)).toEqual([
+      "title",
+      "body",
+    ]);
+  });
+
   it("supports ids that overlap with Object.prototype", () => {
     const editor = setup('{"__proto__":"A","constructor":"B"}');
     editor.dynamicView.setSchema([

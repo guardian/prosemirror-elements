@@ -1,6 +1,8 @@
+import type { SerializedStyles } from "@emotion/react";
+import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { background } from "@guardian/src-foundations";
-import { body } from "@guardian/src-foundations/typography";
+import { body, textSans } from "@guardian/src-foundations/typography";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import {
@@ -12,6 +14,7 @@ import { Heading } from "../../editorial-source-components/Heading";
 import { Label } from "../../editorial-source-components/Label";
 import { Tooltip } from "../../editorial-source-components/Tooltip";
 import type {
+  DynamicChildField,
   DynamicFieldDefinition,
   DynamicFieldView,
 } from "../../plugin/fieldViews/DynamicFieldView";
@@ -22,9 +25,16 @@ type Props = {
   field: Field<DynamicFieldView>;
   schema: readonly DynamicFieldDefinition[] | undefined;
   headingComponent?: ComponentType<DynamicFieldHeadingProps>;
+  headingStyle?: SerializedStyles;
 };
 
 const emptySchema: readonly DynamicFieldDefinition[] = [];
+
+export const defaultHeadingStyle = css`
+  ${textSans.small({ fontWeight: "bold", lineHeight: "loose" })}
+  font-family: "Guardian Agate Sans";
+  cursor: pointer;
+`;
 
 const RawInput = styled.textarea`
   ${editorInputBorderStyles}
@@ -35,6 +45,16 @@ const RawInput = styled.textarea`
   width: 100%;
   padding: 8px;
   resize: vertical;
+`;
+
+const Details = styled.details`
+  > :not(:last-child) {
+    margin-bottom: 8px;
+  }
+`;
+
+const Summary = styled.summary`
+  ${defaultHeadingStyle}
 `;
 
 export type DynamicFieldHeadingProps = {
@@ -77,6 +97,7 @@ export const DynamicFieldsView = ({
   field,
   schema,
   headingComponent: FieldHeading = DynamicFieldHeading,
+  headingStyle,
 }: Props) => {
   const [children, setChildren] = useState(field.view.fields);
   const [error, setError] = useState<string>();
@@ -114,31 +135,46 @@ export const DynamicFieldsView = ({
     );
   }
 
+  const editorialFields = children.filter(
+    ({ definition }) => definition.audience !== "atom-developer"
+  );
+  const developerFields = children.filter(
+    ({ definition }) => definition.audience === "atom-developer"
+  );
+  const renderFields = (fields: DynamicChildField[]) =>
+    fields.map((child) => {
+      const {
+        definition: { name: defName, description },
+        errors,
+        view,
+      } = child;
+      const id = view.getId();
+      const name = defName ?? child.name;
+      return (
+        <div key={id}>
+          <FieldHeading
+            id={id}
+            name={name}
+            errors={errors}
+            description={description}
+          />
+          <FieldComponent
+            field={child}
+            hasValidationErrors={errors.length > 0}
+          />
+        </div>
+      );
+    });
+
   return (
     <>
-      {children.map((child) => {
-        const {
-          definition: { name: defName, description },
-          errors,
-          view,
-        } = child;
-        const id = view.getId();
-        const name = defName ?? child.name;
-        return (
-          <div key={id}>
-            <FieldHeading
-              id={id}
-              name={name}
-              errors={errors}
-              description={description}
-            />
-            <FieldComponent
-              field={child}
-              hasValidationErrors={errors.length > 0}
-            />
-          </div>
-        );
-      })}
+      {renderFields(editorialFields)}
+      {developerFields.length > 0 && (
+        <Details>
+          <Summary css={headingStyle}>Developer settings</Summary>
+          {renderFields(developerFields)}
+        </Details>
+      )}
     </>
   );
 };

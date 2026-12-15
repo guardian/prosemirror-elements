@@ -185,6 +185,11 @@ const fetchedDefinitions: DynamicFieldDefinition[] = [
     name: "Details",
     description: "Additional information",
   },
+  {
+    id: "configuration",
+    dataType: { text: {} },
+    audience: "atom-developer",
+  },
 ];
 
 // Inside the element's React component, once the application has fetched definitions:
@@ -193,8 +198,10 @@ const fetchedDefinitions: DynamicFieldDefinition[] = [
 
 The consuming application owns HTTP requests and loading state. Pass `undefined`
 while loading or when no schema is defined. The renderer displays schema errors
-and renders fields in definition order, using `name` (or `id`) as the label.
-Rich-text children use the existing default rich-text editor.
+and renders editorial fields first, followed by atom-developer fields in a
+collapsed disclosure. Fields without an `audience` are treated as editorial.
+Definition order is preserved within each group. Labels use `name` (or `id`),
+and rich-text children use the existing default rich-text editor.
 
 When the schema is `undefined`, the renderer provides an editable raw text
 field and saves any string without validation. An empty schema array is a

@@ -12,6 +12,19 @@ describe("Content atom dynamic schema demo", () => {
     getElementRichTextField("details")
       .find("strong")
       .should("have.text", "rich text");
+    cy.contains("summary", "Developer settings")
+      .parent("details")
+      .should("not.have.attr", "open");
+    getElementRichTextField("configuration").should("not.be.visible");
+    cy.contains("summary", "Developer settings").click();
+    getElementRichTextField("configuration")
+      .scrollIntoView()
+      .should("be.visible")
+      .and("have.text", "standard");
+    getElementRichTextField("developerNotes")
+      .scrollIntoView()
+      .should("be.visible")
+      .and("have.text", "Saved developer notes.");
     getElementRichTextField("heading")
       .focus()
       .should("be.focused")
@@ -37,6 +50,8 @@ describe("Content atom dynamic schema demo", () => {
       expect(JSON.parse(atom?.fields.customData ?? "")).to.deep.equal({
         heading: "An edited heading",
         details: "<p>Edited details</p>",
+        configuration: "standard",
+        developerNotes: "<p>Saved developer notes.</p>",
       });
     });
   });

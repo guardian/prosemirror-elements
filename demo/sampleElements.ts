@@ -430,6 +430,7 @@ export const sampleDynamicContentAtom = {
   atomType: "interactive",
   customData: JSON.stringify({
     details: "<p>Saved details with <strong>rich text</strong> formatting.</p>",
+    developerNotes: "<p>Saved developer notes.</p>",
   }),
 };
 

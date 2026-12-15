@@ -30,6 +30,7 @@ export type DynamicFieldDefinition = {
   dataType: DynamicFieldDataType;
   name?: string;
   description?: string;
+  audience?: "editorial" | "atom-developer";
 };
 
 type DynamicFieldType = "text" | "richText";
@@ -64,6 +65,11 @@ const isDynamicFieldDataType = (
 const getDynamicFieldType = (
   dataType: DynamicFieldDataType
 ): DynamicFieldType => ("text" in dataType ? "text" : "richText");
+
+const isDynamicFieldAudience = (audience: unknown): boolean =>
+  audience === undefined ||
+  audience === "editorial" ||
+  audience === "atom-developer";
 
 const getDynamicFieldDefaultValue = (
   dataType: DynamicFieldDataType
@@ -274,6 +280,7 @@ export class DynamicFieldView extends FieldView<string> {
       if (
         !definition.id ||
         ids.has(definition.id) ||
+        !isDynamicFieldAudience(definition.audience) ||
         !isDynamicFieldDataType(definition.dataType)
       ) {
         throw new Error(
