@@ -24,11 +24,11 @@ const fetchData = () =>
 const definitions: DynamicFieldDefinition[] = [
   {
     id: "title",
-    dataType: "text",
+    dataType: { text: {} },
     name: "Custom title",
     description: "A title",
   },
-  { id: "body", dataType: "richText" },
+  { id: "body", dataType: { richText: {} } },
 ];
 
 const views: Array<ReturnType<typeof createEditorWithElements>["view"]> = [];
@@ -273,7 +273,7 @@ describe("content atom custom data", () => {
             resolveOld = resolve;
           })
         : Promise.resolve([
-            { id: "new", dataType: "text" as const, name: "New field" },
+            { id: "new", dataType: { text: {} }, name: "New field" },
           ])
     );
     const editor = setup(fetchSchema);

@@ -12,6 +12,7 @@ export type { FieldView } from "./plugin/fieldViews/FieldView";
 export { createTextField } from "./plugin/fieldViews/TextFieldView";
 export { createDynamicField } from "./plugin/fieldViews/DynamicFieldView";
 export type {
+  DynamicFieldDataType,
   DynamicFieldDefinition,
   DynamicFieldDescription,
   DynamicChildField,

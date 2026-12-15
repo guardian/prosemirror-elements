@@ -21,12 +21,56 @@ import {
 import type { TextFieldDescription } from "./TextFieldView";
 import { createTextField, TextFieldView } from "./TextFieldView";
 
+export type DynamicFieldDataType =
+  | { text: { defaultValue?: string } }
+  | { richText: { defaultValue?: string } };
+
 export type DynamicFieldDefinition = {
   id: string;
-  dataType: "text" | "richText";
+  dataType: DynamicFieldDataType;
   name?: string;
   description?: string;
 };
+
+type DynamicFieldType = "text" | "richText";
+
+const isDynamicFieldDataType = (
+  dataType: unknown
+): dataType is DynamicFieldDataType => {
+  if (
+    !dataType ||
+    typeof dataType !== "object" ||
+    Array.isArray(dataType) ||
+    Object.keys(dataType).length !== 1
+  ) {
+    return false;
+  }
+  const [type] = Object.keys(dataType);
+  if (type !== "text" && type !== "richText") {
+    return false;
+  }
+  const options = (dataType as Record<string, unknown>)[type];
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    return false;
+  }
+  const optionKeys = Object.keys(options);
+  const defaultValue = (options as { defaultValue?: unknown }).defaultValue;
+  return (
+    optionKeys.every((key) => key === "defaultValue") &&
+    (defaultValue === undefined || typeof defaultValue === "string")
+  );
+};
+
+const getDynamicFieldType = (
+  dataType: DynamicFieldDataType
+): DynamicFieldType => ("text" in dataType ? "text" : "richText");
+
+const getDynamicFieldDefaultValue = (
+  dataType: DynamicFieldDataType
+): string | undefined =>
+  "text" in dataType
+    ? dataType.text.defaultValue
+    : dataType.richText.defaultValue;
 
 export interface DynamicFieldDescription extends BaseFieldDescription<string> {
   type: "dynamic";
@@ -100,18 +144,19 @@ export const getDynamicFieldValue = (
 
 const createChildNode = (
   nodeType: NodeType,
-  definition: DynamicFieldDefinition,
+  id: string,
+  dataType: DynamicFieldType,
   value: string
 ) => {
-  const node = nodeType.createAndFill({ id: definition.id });
+  const node = nodeType.createAndFill({ id });
   if (!node) {
     throw new Error(
       "[prosemirror-elements]: Could not create a dynamic field."
     );
   }
-  if (definition.dataType === "text") {
+  if (dataType === "text") {
     return nodeType.create(
-      { id: definition.id },
+      { id },
       value ? nodeType.schema.text(value) : undefined
     );
   }
@@ -229,7 +274,7 @@ export class DynamicFieldView extends FieldView<string> {
       if (
         !definition.id ||
         ids.has(definition.id) ||
-        !["text", "richText"].includes(definition.dataType)
+        !isDynamicFieldDataType(definition.dataType)
       ) {
         throw new Error(
           "[prosemirror-elements]: Invalid or duplicate dynamic field definition."
@@ -251,7 +296,10 @@ export class DynamicFieldView extends FieldView<string> {
     });
     definitions.forEach((definition) => {
       const child = existing.get(definition.id);
-      if (child && child.attrs.dataType !== definition.dataType) {
+      if (
+        child &&
+        child.attrs.dataType !== getDynamicFieldType(definition.dataType)
+      ) {
         throw new Error(
           `[prosemirror-elements]: Cannot change the type of dynamic field "${definition.id}".`
         );
@@ -263,12 +311,15 @@ export class DynamicFieldView extends FieldView<string> {
       const nodes = missing.map((definition) =>
         createChildNode(
           this.node.type.schema.nodes[
-            `${this.node.type.name}__${definition.dataType}`
+            `${this.node.type.name}__${getDynamicFieldType(
+              definition.dataType
+            )}`
           ],
-          definition,
+          definition.id,
+          getDynamicFieldType(definition.dataType),
           Object.prototype.hasOwnProperty.call(initialValues, definition.id)
             ? (initialValues[definition.id] as string)
-            : ""
+            : getDynamicFieldDefaultValue(definition.dataType) ?? ""
         )
       );
       const pos = this.getPos() + this.offset + this.node.nodeSize;
@@ -310,7 +361,7 @@ export class DynamicFieldView extends FieldView<string> {
       if (!field || field.view.node.type !== child.type) {
         field?.view.destroy();
         const description: TextFieldDescription | RichTextFieldDescription =
-          definition.dataType === "text"
+          getDynamicFieldType(definition.dataType) === "text"
             ? createTextField()
             : createDefaultRichTextField();
         const view =
@@ -339,7 +390,12 @@ export class DynamicFieldView extends FieldView<string> {
           value: getDynamicChildValue(child, serializer),
           errors: [],
           update: (value) => {
-            const replacement = createChildNode(child.type, definition, value);
+            const replacement = createChildNode(
+              child.type,
+              id,
+              child.attrs.dataType as DynamicFieldType,
+              value
+            );
             const pos = this.getPos() + view.offset + 2;
             this.outerView.dispatch(
               this.outerView.state.tr.replaceWith(
@@ -384,10 +440,6 @@ export class DynamicFieldView extends FieldView<string> {
     const children: Node[] = [];
     this.node.forEach((child) => {
       const id = child.attrs.id as string;
-      const definition: DynamicFieldDefinition = {
-        id,
-        dataType: child.attrs.dataType as "text" | "richText",
-      };
       const childValue = Object.prototype.hasOwnProperty.call(values, id)
         ? values[id]
         : "";
@@ -399,7 +451,12 @@ export class DynamicFieldView extends FieldView<string> {
       children.push(
         getDynamicChildValue(child, serializer) === childValue
           ? child
-          : createChildNode(child.type, definition, childValue)
+          : createChildNode(
+              child.type,
+              id,
+              child.attrs.dataType as DynamicFieldType,
+              childValue
+            )
       );
     });
     const pos = this.getPos() + this.offset + 1;

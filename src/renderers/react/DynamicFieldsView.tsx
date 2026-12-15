@@ -37,7 +37,7 @@ const RawInput = styled.textarea`
   resize: vertical;
 `;
 
-type DynamicFieldHeadingProps = {
+export type DynamicFieldHeadingProps = {
   id: string;
   name?: string;
   errors?: Array<{ error: string }>;

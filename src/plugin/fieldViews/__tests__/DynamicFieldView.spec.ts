@@ -11,8 +11,13 @@ import type { DynamicFieldDefinition } from "../DynamicFieldView";
 import { createTextField } from "../TextFieldView";
 
 const definitions: DynamicFieldDefinition[] = [
-  { id: "title", dataType: "text", name: "Title" },
-  { id: "body", dataType: "richText", name: "Body", description: "Details" },
+  { id: "title", dataType: { text: {} }, name: "Title" },
+  {
+    id: "body",
+    dataType: { richText: {} },
+    name: "Body",
+    description: "Details",
+  },
 ];
 
 const editors: EditorView[] = [];
@@ -137,6 +142,36 @@ describe("DynamicFieldView", () => {
     expect(editor.getData()?.customData).toBeUndefined();
   });
 
+  it("uses text and rich-text defaults when saved values are absent", () => {
+    const editor = setup('{"explicit":""}');
+    editor.dynamicView.setSchema([
+      {
+        id: "title",
+        dataType: { text: { defaultValue: "Default title" } },
+      },
+      {
+        id: "body",
+        dataType: { richText: { defaultValue: "<p>Default body</p>" } },
+      },
+      {
+        id: "explicit",
+        dataType: { text: { defaultValue: "Not used" } },
+      },
+    ]);
+
+    expect(editor.dynamicView.fields.map(({ value }) => value)).toEqual([
+      "Default title",
+      "<p>Default body</p>",
+      "",
+    ]);
+    expect(JSON.parse(editor.getData()?.customData ?? "")).toEqual({
+      title: "Default title",
+      body: "<p>Default body</p>",
+      explicit: "",
+    });
+    editor.view.state.doc.check();
+  });
+
   it("persists edits as JSON while preserving unknown keys and neighboring fields", () => {
     const editor = setup('{"title":"Original","unknown":{"keep":true}}');
     editor.dynamicView.setSchema(definitions);
@@ -215,21 +250,36 @@ describe("DynamicFieldView", () => {
       editor.dynamicView.setSchema([definitions[0], definitions[0]])
     ).toThrow("duplicate");
     expect(() =>
-      editor.dynamicView.setSchema([{ id: "number", dataType: "text" }])
+      editor.dynamicView.setSchema([{ id: "number", dataType: { text: {} } }])
     ).toThrow("must contain a string");
     editor.dynamicView.setSchema(definitions);
     expect(() =>
-      editor.dynamicView.setSchema([{ id: "title", dataType: "richText" }])
+      editor.dynamicView.setSchema([
+        { id: "title", dataType: { richText: {} } },
+      ])
     ).toThrow("Cannot change the type");
     expect(editor.dynamicView.fields[0].value).toBe("Original");
+  });
+
+  it("rejects malformed dataType configurations", () => {
+    const editor = setup();
+    const invalidDefinitions = ([
+      { id: "missing-type", dataType: {} },
+      { id: "multiple-types", dataType: { text: {}, richText: {} } },
+      { id: "invalid-default", dataType: { text: { defaultValue: 1 } } },
+      { id: "unknown-type", dataType: { markdown: {} } },
+    ] as unknown) as DynamicFieldDefinition[];
+    expect(() => editor.dynamicView.setSchema(invalidDefinitions)).toThrow(
+      "Invalid or duplicate dynamic field definition"
+    );
   });
 
   it("supports ids that overlap with Object.prototype", () => {
     const editor = setup('{"__proto__":"A","constructor":"B"}');
     editor.dynamicView.setSchema([
-      { id: "__proto__", dataType: "text" },
-      { id: "constructor", dataType: "text" },
-      { id: "toString", dataType: "text" },
+      { id: "__proto__", dataType: { text: {} } },
+      { id: "constructor", dataType: { text: {} } },
+      { id: "toString", dataType: { text: {} } },
     ]);
     editor.dynamicView.fields[0].update("Changed");
     expect(JSON.parse(editor.getData()?.customData ?? "")).toEqual(

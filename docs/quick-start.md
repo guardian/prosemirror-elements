@@ -178,10 +178,10 @@ const fieldDescriptions = {
 };
 
 const fetchedDefinitions: DynamicFieldDefinition[] = [
-  { id: "heading", dataType: "text", name: "Heading" },
+  { id: "heading", dataType: { text: {} }, name: "Heading" },
   {
     id: "details",
-    dataType: "richText",
+    dataType: { richText: {} },
     name: "Details",
     description: "Additional information",
   },
@@ -209,7 +209,9 @@ The external value remains a JSON **string**, for example:
 ```
 
 Values are matched by `id`; text values are literal strings and rich-text values
-are HTML. Missing keys produce empty editors and are omitted from the JSON until
+are HTML. An optional `defaultValue` can be provided in the `text` or `richText`
+configuration and is used when the saved JSON does not contain that key. Missing
+keys without a default produce empty editors and are omitted from the JSON until
 populated. Keys not present in the fetched schema are preserved, including
 non-string values. Matching keys must contain strings. When applying a non-empty
 schema, malformed JSON, non-object JSON, duplicate/empty IDs, and changing the

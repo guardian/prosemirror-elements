@@ -429,7 +429,6 @@ export const sampleDynamicContentAtom = {
   id: "demo/dynamic-schema-atom",
   atomType: "interactive",
   customData: JSON.stringify({
-    heading: "A dynamically defined heading",
     details: "<p>Saved details with <strong>rich text</strong> formatting.</p>",
   }),
 };

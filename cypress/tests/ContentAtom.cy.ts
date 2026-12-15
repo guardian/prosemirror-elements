@@ -8,10 +8,7 @@ describe("Content atom dynamic schema demo", () => {
     const selectAll = Cypress.platform === "darwin" ? "{meta}a" : "{ctrl}a";
     cy.contains("button", "Add Dynamic schema atom").click();
 
-    getElementRichTextField("heading").should(
-      "have.text",
-      "A dynamically defined heading"
-    );
+    getElementRichTextField("heading").should("have.text", "Default heading");
     getElementRichTextField("details")
       .find("strong")
       .should("have.text", "rich text");

@@ -162,13 +162,19 @@ const mockContentAtomSchema: FetchContentAtomSchema = (_, id) =>
           ? [
               {
                 id: "heading",
-                dataType: "text",
+                dataType: {
+                  text: {
+                    defaultValue: "Default heading",
+                  },
+                },
                 name: "Heading",
                 description: "A text field defined by the mocked schema.",
               },
               {
                 id: "details",
-                dataType: "richText",
+                dataType: {
+                  richText: {},
+                },
                 name: "Details",
                 description: "A rich-text field defined by the mocked schema.",
               },
