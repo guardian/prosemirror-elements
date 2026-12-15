@@ -136,15 +136,8 @@ export const createContentAtomElement = (
                     <DynamicFieldHeading
                       id={fields.customData.view.getId()}
                       name={"Custom data"}
-                      errors={fields.customData.view.fields
-                        .map(({ errors }) => errors)
-                        .flat()}
-                      description={fields.customData.view.fields
-                        .map(({ definition }) => definition.description)
-                        .filter(Boolean)
-                        .join(", ")}
+                      errors={schemaError ? [{ error: schemaError }] : []}
                     />
-                    {schemaError && <Error>{schemaError}</Error>}
                     <DynamicFieldsView
                       field={fields.customData}
                       schema={customSchema}

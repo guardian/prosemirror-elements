@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import { background } from "@guardian/src-foundations";
 import { body } from "@guardian/src-foundations/typography";
+import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import {
   editorInputBorderStyles,
@@ -8,7 +9,7 @@ import {
 } from "../../editorial-source-components/Editor";
 import { Error } from "../../editorial-source-components/Error";
 import { Heading } from "../../editorial-source-components/Heading";
-import { Label, LabelLink } from "../../editorial-source-components/Label";
+import { Label } from "../../editorial-source-components/Label";
 import { Tooltip } from "../../editorial-source-components/Tooltip";
 import type {
   DynamicFieldDefinition,
@@ -20,6 +21,7 @@ import { FieldComponent } from "./FieldComponent";
 type Props = {
   field: Field<DynamicFieldView>;
   schema: readonly DynamicFieldDefinition[] | undefined;
+  headingComponent?: ComponentType<DynamicFieldHeadingProps>;
 };
 
 const emptySchema: readonly DynamicFieldDefinition[] = [];
@@ -35,45 +37,47 @@ const RawInput = styled.textarea`
   resize: vertical;
 `;
 
-const LabelWithTooltip = styled(Label)`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-`;
+type DynamicFieldHeadingProps = {
+  id: string;
+  name?: string;
+  errors?: Array<{ error: string }>;
+  description?: string;
+};
 
 export const DynamicFieldHeading = ({
   id,
   name,
   errors,
   description,
-}: {
-  id: string;
-  name?: string;
-  errors: Array<{ error: string }>;
-  description?: string;
-}) => {
+}: DynamicFieldHeadingProps) => {
   return (
     <>
       <Heading headingDirection={"row"}>
-        <LabelLink href={id ? `#${id}` : ""}>
-          <LabelWithTooltip
-            id={`label-${id}`}
-            htmlFor={id}
-            onClick={() => document.getElementById(id)?.focus()}
-          >
-            {name}
-            {description && <Tooltip>{description}</Tooltip>}
-          </LabelWithTooltip>
-        </LabelLink>
+        <Label
+          id={`label-${id}`}
+          htmlFor={id}
+          onClick={() => document.getElementById(id)?.focus()}
+        >
+          {name}
+        </Label>
+        {description && (
+          <Tooltip>
+            <p>{description}</p>
+          </Tooltip>
+        )}
       </Heading>
-      {errors.length > 0 && (
+      {errors && errors.length > 0 && (
         <Error>{errors.map(({ error }) => error).join(", ")}</Error>
       )}
     </>
   );
 };
 
-export const DynamicFieldsView = ({ field, schema }: Props) => {
+export const DynamicFieldsView = ({
+  field,
+  schema,
+  headingComponent: FieldHeading = DynamicFieldHeading,
+}: Props) => {
   const [children, setChildren] = useState(field.view.fields);
   const [error, setError] = useState<string>();
 
@@ -122,7 +126,7 @@ export const DynamicFieldsView = ({ field, schema }: Props) => {
         const name = defName ?? child.name;
         return (
           <div key={id}>
-            <DynamicFieldHeading
+            <FieldHeading
               id={id}
               name={name}
               errors={errors}

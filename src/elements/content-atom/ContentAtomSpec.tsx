@@ -36,7 +36,7 @@ export const contentAtomFields = {
   ]),
   isMandatory: createCustomField(true, true),
   customData: createDynamicField({
-    absentOnEmpty: false,
+    absentOnEmpty: true,
     attrs: useTyperighterAttrs,
   }),
 };
