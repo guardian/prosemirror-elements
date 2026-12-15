@@ -163,13 +163,13 @@ const mockContentAtomSchema: FetchContentAtomSchema = (_, id) =>
               {
                 id: "heading",
                 dataType: "text",
-                name: "Custom heading",
+                name: "Heading",
                 description: "A text field defined by the mocked schema.",
               },
               {
                 id: "details",
                 dataType: "richText",
-                name: "Custom details",
+                name: "Details",
                 description: "A rich-text field defined by the mocked schema.",
               },
             ]

@@ -196,6 +196,12 @@ while loading or when no schema is defined. The renderer displays schema errors
 and renders fields in definition order, using `name` (or `id`) as the label.
 Rich-text children use the existing default rich-text editor.
 
+When the schema is `undefined`, the renderer provides an editable raw text
+field and saves any string without validation. An empty schema array is a
+defined schema and renders no child fields. If a schema cannot be applied to
+the saved value, the renderer displays the error and keeps the raw field
+available for editing.
+
 The external value remains a JSON **string**, for example:
 
 ```json
@@ -205,8 +211,9 @@ The external value remains a JSON **string**, for example:
 Values are matched by `id`; text values are literal strings and rich-text values
 are HTML. Missing keys produce empty editors and are omitted from the JSON until
 populated. Keys not present in the fetched schema are preserved, including
-non-string values. Matching keys must contain strings. Malformed JSON, non-object
-JSON, duplicate/empty IDs, and changing the type of an existing field are rejected.
+non-string values. Matching keys must contain strings. When applying a non-empty
+schema, malformed JSON, non-object JSON, duplicate/empty IDs, and changing the
+type of an existing field are rejected.
 Removing a definition hides its editor without deleting its saved content.
 An absent `customData` stays absent when `absentOnEmpty` is enabled.
 
@@ -224,6 +231,8 @@ independent simultaneous initialisation is not supported. Once initialised,
 text/rich-text editing uses ordinary ProseMirror content steps, not last-write-wins
 JSON attribute updates. Schema installation is excluded from undo history.
 Use individual child updates for editing; `view.update(json)` is a bulk replacement.
+Raw edits are also bulk replacements and do not support character-level
+collaboration.
 
 The built-in `createContentAtomElement` accepts an optional second callback,
 `fetchContentAtomSchema(atomType, id)`, returning

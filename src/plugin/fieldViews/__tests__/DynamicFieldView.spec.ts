@@ -194,9 +194,21 @@ describe("DynamicFieldView", () => {
     expect(editor.dynamicView.fields[0].value).toBe("Original");
   });
 
-  it("rejects malformed values, duplicate ids, incompatible types and non-string values", () => {
+  it("rejects malformed values when a schema is supplied, duplicate ids, incompatible types and non-string values", () => {
     ["null", "[]", "123", "invalid"].forEach((value) => {
-      expect(() => setup(value)).toThrow();
+      const editor = setup(value);
+      expect(editor.getData()?.customData).toBe(value);
+      editor.dynamicView.setSchema([]);
+      const dom = document.createElement("div");
+      dom.appendChild(
+        DOMSerializer.fromSchema(editor.schema).serializeFragment(
+          editor.view.state.doc.content
+        )
+      );
+      const parsed = DOMParser.fromSchema(editor.schema).parse(dom);
+      expect(parsed.toJSON()).toEqual(editor.view.state.doc.toJSON());
+      expect(editor.schema.nodeFromJSON(parsed.toJSON()).eq(parsed)).toBe(true);
+      expect(() => editor.dynamicView.setSchema(definitions)).toThrow();
     });
     const editor = setup('{"title":"Original","number":42}');
     expect(() =>
@@ -252,6 +264,37 @@ describe("DynamicFieldView", () => {
       body: "<p>New body</p>",
       other: true,
     });
+  });
+
+  it("preserves arbitrary raw values when previously materialized children are incompatible", () => {
+    const editor = setup('{"title":"Original","body":"<p>Text</p>"}');
+    editor.dynamicView.setSchema(definitions);
+    editor.dynamicView.setSchema([]);
+    editor.dynamicView.updateRaw(
+      '{"title":{"nested":true},"body":"<p>New</p>"}'
+    );
+    expect(editor.getData()?.customData).toBe(
+      '{"title":{"nested":true},"body":"<p>New</p>"}'
+    );
+    expect(editor.dynamicView.node.childCount).toBe(0);
+    expect(() => editor.dynamicView.setSchema(definitions)).toThrow(
+      'Dynamic field "title" must contain a string'
+    );
+    editor.view.state.doc.check();
+  });
+
+  it("stores arbitrary raw strings after materialized children and rematerializes them", () => {
+    const editor = setup('{"title":"Original"}');
+    editor.dynamicView.setSchema(definitions);
+    editor.dynamicView.fields[0].update("Changed");
+    editor.dynamicView.setSchema([]);
+    editor.dynamicView.updateRaw('{"title":');
+    expect(editor.getData()?.customData).toBe('{"title":');
+    expect(editor.dynamicView.node.childCount).toBe(0);
+    editor.dynamicView.updateRaw('{"title":"Restored"}');
+    editor.dynamicView.setSchema(definitions);
+    expect(editor.dynamicView.fields[0].value).toBe("Restored");
+    expect(editor.getData()?.customData).toBe('{"title":"Restored"}');
   });
 
   it("round-trips the internal nodes through DOM and ProseMirror JSON", () => {

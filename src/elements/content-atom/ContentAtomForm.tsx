@@ -8,7 +8,10 @@ import { undefinedDropdownValue } from "../../plugin/helpers/constants";
 import { createReactElementSpec } from "../../renderers/react/createReactElementSpec";
 import { CustomCheckboxView } from "../../renderers/react/customFieldViewComponents/CustomCheckboxView";
 import { CustomDropdownView } from "../../renderers/react/customFieldViewComponents/CustomDropdownView";
-import { DynamicFieldsView } from "../../renderers/react/DynamicFieldsView";
+import {
+  DynamicFieldHeading,
+  DynamicFieldsView,
+} from "../../renderers/react/DynamicFieldsView";
 import { Preview } from "../helpers/Preview";
 import type {
   ContentAtomData,
@@ -126,11 +129,29 @@ export const createContentAtomElement = (
               field={fields.isMandatory}
               label="This element is required for publication"
             />
-            {schemaError && <Error>{schemaError}</Error>}
-            <DynamicFieldsView
-              field={fields.customData}
-              schema={customSchema}
-            />
+            {atomType === "interactive" &&
+              (() => {
+                return (
+                  <>
+                    <DynamicFieldHeading
+                      id={fields.customData.view.getId()}
+                      name={"Custom data"}
+                      errors={fields.customData.view.fields
+                        .map(({ errors }) => errors)
+                        .flat()}
+                      description={fields.customData.view.fields
+                        .map(({ definition }) => definition.description)
+                        .filter(Boolean)
+                        .join(", ")}
+                    />
+                    {schemaError && <Error>{schemaError}</Error>}
+                    <DynamicFieldsView
+                      field={fields.customData}
+                      schema={customSchema}
+                    />
+                  </>
+                );
+              })()}
           </FieldLayoutVertical>
         </div>
       );

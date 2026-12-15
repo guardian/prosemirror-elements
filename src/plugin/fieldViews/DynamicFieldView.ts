@@ -75,6 +75,9 @@ export const getDynamicFieldValue = (
   serializer: DOMSerializer
 ): string => {
   const initialValue = node.attrs.initialValue as string;
+  if (node.childCount === 0) {
+    return initialValue;
+  }
   const initialValues = parseDynamicFieldValue(initialValue);
   const values = { ...initialValues };
   node.forEach((child) => {
@@ -213,6 +216,11 @@ export class DynamicFieldView extends FieldView<string> {
   };
 
   public setSchema(definitions: readonly DynamicFieldDefinition[]) {
+    if (definitions.length === 0) {
+      this.definitions = definitions;
+      this.onUpdate(this.node, this.offset, this.decorations);
+      return;
+    }
     const ids = new Set<string>();
     const initialValues = parseDynamicFieldValue(
       this.node.attrs.initialValue as string
@@ -403,6 +411,17 @@ export class DynamicFieldView extends FieldView<string> {
           { ...this.node.attrs, initialValue: value },
           children
         )
+      )
+    );
+  }
+
+  public updateRaw(value: string) {
+    const pos = this.getPos() + this.offset + 1;
+    this.outerView.dispatch(
+      this.outerView.state.tr.replaceWith(
+        pos,
+        pos + this.node.nodeSize,
+        this.node.type.create({ ...this.node.attrs, initialValue: value })
       )
     );
   }

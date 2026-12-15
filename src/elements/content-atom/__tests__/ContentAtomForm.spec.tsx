@@ -1,4 +1,5 @@
 import {
+  fireEvent,
   getByLabelText,
   getByText,
   queryByText,
@@ -108,6 +109,10 @@ describe("content atom custom data", () => {
       expect(
         getByText(second.view.dom, /Interactive\s+- Test atom/)
       ).toBeTruthy();
+      expect(
+        getByLabelText<HTMLTextAreaElement>(second.view.dom, "Custom data")
+          .value
+      ).toBe('{"untouched":"value"}');
     });
     const node = second.view.state.doc.firstChild;
     if (!node) {
@@ -118,6 +123,116 @@ describe("content atom custom data", () => {
     ).toBe('{"untouched":"value"}');
   });
 
+  it("saves arbitrary raw strings when no schema is available", async () => {
+    const editor = setup(undefined, '{"title":"Original"}');
+    const input = getByLabelText<HTMLTextAreaElement>(
+      editor.view.dom,
+      "Custom data"
+    );
+    expect(input.value).toBe('{"title":"Original"}');
+
+    act(() => {
+      fireEvent.change(input, { target: { value: '{"title":' } });
+    });
+    expect(input.value).toBe('{"title":');
+    const getCustomData = () => {
+      const node = editor.view.state.doc.firstChild;
+      if (!node) {
+        throw new Error("Missing element");
+      }
+      return editor.getElementDataFromNode(node, editor.serializer)?.values
+        .customData;
+    };
+    expect(getCustomData()).toBe('{"title":');
+
+    for (const value of ["not JSON", "null", "[]", "123"]) {
+      act(() => {
+        fireEvent.change(input, { target: { value } });
+      });
+      expect(input.value).toBe(value);
+      expect(getCustomData()).toBe(value);
+    }
+    await waitFor(() =>
+      expect(
+        getByText(editor.view.dom, /Interactive\s+- Test atom/)
+      ).toBeTruthy()
+    );
+  });
+
+  it("reflects external updates to the raw value", async () => {
+    const editor = setup(undefined, '{"title":"Original"}');
+    const input = getByLabelText<HTMLTextAreaElement>(
+      editor.view.dom,
+      "Custom data"
+    );
+    act(() => {
+      let pos = -1;
+      editor.view.state.doc.descendants((node, offset) => {
+        if (node.type.name === "atom__customData") {
+          pos = offset;
+        }
+      });
+      if (pos < 0) {
+        throw new Error("Missing custom data");
+      }
+      const node = editor.view.state.doc.nodeAt(pos);
+      if (!node) {
+        throw new Error("Missing custom data node");
+      }
+      editor.view.dispatch(
+        editor.view.state.tr.setNodeMarkup(pos, undefined, {
+          ...node.attrs,
+          initialValue: '{"title":"Remote"}',
+        })
+      );
+    });
+    expect(input.value).toBe('{"title":"Remote"}');
+    await waitFor(() =>
+      expect(
+        getByText(editor.view.dom, /Interactive\s+- Test atom/)
+      ).toBeTruthy()
+    );
+  });
+
+  it("keeps raw text editable if a schema arrives and cannot parse it", async () => {
+    let resolveSchema: ((schema: DynamicFieldDefinition[]) => void) | undefined;
+    const editor = setup(
+      () =>
+        new Promise((resolve) => {
+          resolveSchema = resolve;
+        }),
+      '{"title":"Original"}'
+    );
+    const input = getByLabelText<HTMLTextAreaElement>(
+      editor.view.dom,
+      "Custom data"
+    );
+    act(() => {
+      fireEvent.change(input, { target: { value: '{"title":' } });
+    });
+    await act(async () => {
+      resolveSchema?.(definitions);
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(
+        getByLabelText<HTMLTextAreaElement>(editor.view.dom, "Custom data")
+          .value
+      ).toBe('{"title":');
+      expect(queryByText(editor.view.dom, "Custom title")).toBeNull();
+      expect(getByText(editor.view.dom, /Unexpected end/)).toBeTruthy();
+    });
+    act(() => {
+      fireEvent.change(getByLabelText(editor.view.dom, "Custom data"), {
+        target: { value: '{"title":"Changed"}' },
+      });
+    });
+    await waitFor(() =>
+      expect(getByLabelText(editor.view.dom, "Custom title").textContent).toBe(
+        "Changed"
+      )
+    );
+  });
   it("shows schema fetch failures without removing the normal atom fields", async () => {
     const editor = setup(() =>
       Promise.reject(new Error("Service unavailable"))
@@ -127,6 +242,14 @@ describe("content atom custom data", () => {
         getByText(editor.view.dom, "Unable to load custom field definitions.")
       ).toBeTruthy();
       expect(getByLabelText(editor.view.dom, "Weighting")).toBeTruthy();
+      expect(getByLabelText(editor.view.dom, "Custom data")).toBeTruthy();
+    });
+  });
+
+  it("treats an empty schema as a defined schema", async () => {
+    const editor = setup(() => Promise.resolve([]), '{"title":"Original"}');
+    await waitFor(() => {
+      expect(editor.view.dom.querySelector('textarea[id$="-json"]')).toBeNull();
     });
   });
 

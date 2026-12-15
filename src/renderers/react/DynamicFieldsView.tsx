@@ -1,7 +1,15 @@
+import styled from "@emotion/styled";
+import { background } from "@guardian/src-foundations";
+import { body } from "@guardian/src-foundations/typography";
 import { useEffect, useState } from "react";
-import { Description } from "../../editorial-source-components/Description";
+import {
+  editorInputBorderStyles,
+  editorInputFocusWithinStyles,
+} from "../../editorial-source-components/Editor";
 import { Error } from "../../editorial-source-components/Error";
-import { Label } from "../../editorial-source-components/Label";
+import { Heading } from "../../editorial-source-components/Heading";
+import { Label, LabelLink } from "../../editorial-source-components/Label";
+import { Tooltip } from "../../editorial-source-components/Tooltip";
 import type {
   DynamicFieldDefinition,
   DynamicFieldView,
@@ -15,6 +23,55 @@ type Props = {
 };
 
 const emptySchema: readonly DynamicFieldDefinition[] = [];
+
+const RawInput = styled.textarea`
+  ${editorInputBorderStyles}
+  ${editorInputFocusWithinStyles}
+  ${body.small()}
+  background-color: ${background.primary};
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  resize: vertical;
+`;
+
+const LabelWithTooltip = styled(Label)`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+export const DynamicFieldHeading = ({
+  id,
+  name,
+  errors,
+  description,
+}: {
+  id: string;
+  name?: string;
+  errors: Array<{ error: string }>;
+  description?: string;
+}) => {
+  return (
+    <>
+      <Heading headingDirection={"row"}>
+        <LabelLink href={id ? `#${id}` : ""}>
+          <LabelWithTooltip
+            id={`label-${id}`}
+            htmlFor={id}
+            onClick={() => document.getElementById(id)?.focus()}
+          >
+            {name}
+            {description && <Tooltip>{description}</Tooltip>}
+          </LabelWithTooltip>
+        </LabelLink>
+      </Heading>
+      {errors.length > 0 && (
+        <Error>{errors.map(({ error }) => error).join(", ")}</Error>
+      )}
+    </>
+  );
+};
 
 export const DynamicFieldsView = ({ field, schema }: Props) => {
   const [children, setChildren] = useState(field.view.fields);
@@ -38,35 +95,46 @@ export const DynamicFieldsView = ({ field, schema }: Props) => {
       }
     });
     return () => clearTimeout(timer);
-  }, [field.view, schema]);
+  }, [field.view, schema, error ? field.value : undefined]);
 
-  if (error) {
-    return <Error>{error}</Error>;
+  if (schema === undefined || error) {
+    return (
+      <>
+        {error && schema !== undefined && <Error>{error}</Error>}
+        <RawInput
+          id={field.view.getId()}
+          value={field.value}
+          onChange={(event) => field.view.updateRaw(event.target.value)}
+        />
+      </>
+    );
   }
+
   return (
     <>
-      {children.map((child) => (
-        <div key={child.view.getId()}>
-          <Label
-            id={`label-${child.view.getId()}`}
-            htmlFor={child.view.getId()}
-            onClick={() => document.getElementById(child.view.getId())?.focus()}
-          >
-            {child.definition.name ?? child.name}
-          </Label>
-          {child.errors.length > 0 ? (
-            <Error>{child.errors.map(({ error }) => error).join(", ")}</Error>
-          ) : (
-            child.definition.description && (
-              <Description>{child.definition.description}</Description>
-            )
-          )}
-          <FieldComponent
-            field={child}
-            hasValidationErrors={child.errors.length > 0}
-          />
-        </div>
-      ))}
+      {children.map((child) => {
+        const {
+          definition: { name: defName, description },
+          errors,
+          view,
+        } = child;
+        const id = view.getId();
+        const name = defName ?? child.name;
+        return (
+          <div key={id}>
+            <DynamicFieldHeading
+              id={id}
+              name={name}
+              errors={errors}
+              description={description}
+            />
+            <FieldComponent
+              field={child}
+              hasValidationErrors={errors.length > 0}
+            />
+          </div>
+        );
+      })}
     </>
   );
 };
