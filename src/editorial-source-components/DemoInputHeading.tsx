@@ -23,7 +23,7 @@ const DemoInputHeadingContainer = styled.div<{ useAlternateStyles?: boolean }>`
 // we must use `aria-labelledby` for the correct accessibility – but we
 // lose the label onclick behaviour that we'd usually get with `for`. This
 // link backfills that behaviour. See https://stackoverflow.com/a/54792667.
-export const LabelLink = styled.a`
+const LabelLink = styled.a`
   color: inherit;
   text-decoration: none;
   cursor: pointer;
