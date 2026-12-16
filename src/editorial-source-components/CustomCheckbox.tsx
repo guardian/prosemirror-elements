@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
+import { space } from "@guardian/source/foundations";
 import { Checkbox, CheckboxGroup } from "@guardian/src-checkbox";
-import { space } from "@guardian/src-foundations";
 import { labelStyles } from "./Label";
 
 // These styles allow us to style the div elements in the Source Checkbox Component.

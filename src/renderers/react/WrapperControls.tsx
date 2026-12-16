@@ -1,7 +1,11 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { border, neutral, space } from "@guardian/src-foundations";
-import { focusHalo } from "@guardian/src-foundations/accessibility";
+import {
+  focusHalo,
+  neutral,
+  palette,
+  space,
+} from "@guardian/source/foundations";
 import {
   SvgArrowDownStraight,
   SvgArrowUpStraight,
@@ -75,7 +79,7 @@ const Button = styled("button")<{ expanded?: boolean }>`
 
 const SeriousButton = styled(Button)<{ activated?: boolean }>`
   background-color: ${({ activated }) =>
-    activated ? border.error : neutral[93]};
+    activated ? palette.error[400] : neutral[93]};
   div {
     opacity: 0;
   }
@@ -84,7 +88,7 @@ const SeriousButton = styled(Button)<{ activated?: boolean }>`
   }
   :hover:not(:disabled) {
     background-color: ${({ activated }) =>
-      activated ? border.error : neutral[46]};
+      activated ? palette.error[400] : neutral[46]};
     svg {
       fill: ${neutral[100]};
     }

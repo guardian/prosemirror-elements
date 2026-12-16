@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { space, text } from "@guardian/src-foundations";
+import { space, text } from "@guardian/source/foundations";
 import { SvgAlertTriangle } from "@guardian/src-icons";
 import { Error } from "../../editorial-source-components/Error";
 import { CalloutTableHeader } from "./CalloutTable";
