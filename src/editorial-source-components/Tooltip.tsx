@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { brand, neutral } from "@guardian/src-foundations";
+import { brand, neutral } from "@guardian/source/foundations";
 import { SvgInfo } from "@guardian/src-icons";
 import React, { useEffect, useState } from "react";
 import { usePopper } from "react-popper";

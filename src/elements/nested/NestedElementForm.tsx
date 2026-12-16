@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { neutral, space } from "@guardian/src-foundations";
+import { neutral, space } from "@guardian/source/foundations";
 import React from "react";
 import { DemoFieldWrapper } from "../../editorial-source-components/DemoFieldWrapper";
 import { FieldLayoutVertical } from "../../editorial-source-components/FieldLayout";

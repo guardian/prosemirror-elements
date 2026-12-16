@@ -1,9 +1,9 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { textSans } from "@guardian/src-foundations/typography";
+import { textSans15 } from "@guardian/source/foundations";
 
 export const linkStyles = css`
-  ${textSans.small({ lineHeight: "loose" })}
+  ${textSans15}
   font-family: "Guardian Agate Sans";
 `;
 

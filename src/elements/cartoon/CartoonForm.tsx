@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { neutral, space } from "@guardian/src-foundations";
+import { neutral, space } from "@guardian/source/foundations";
 import { Column, Columns } from "@guardian/src-layout";
 import type { Schema } from "prosemirror-model";
 import type { Plugin } from "prosemirror-state";

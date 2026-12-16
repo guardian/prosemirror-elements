@@ -1,6 +1,10 @@
 import { css } from "@emotion/react";
-import { neutral, space, text } from "@guardian/src-foundations";
-import { textSans } from "@guardian/src-foundations/typography";
+import {
+  neutral,
+  palette,
+  space,
+  textSans15,
+} from "@guardian/source/foundations";
 import React, { useEffect, useState } from "react";
 import { Error } from "../../editorial-source-components/Error";
 import { FieldLayoutVertical } from "../../editorial-source-components/FieldLayout";
@@ -14,10 +18,10 @@ type Props = {
 };
 
 const calloutStyles = css`
-  ${textSans.small({ fontWeight: "regular", lineHeight: "loose" })}
+  ${textSans15}
   font-family: "Guardian Agate Sans";
   a {
-    color: ${text.anchorPrimary};
+    color: ${palette.brand[500]};
   }
   code {
     font-family: monospace;
