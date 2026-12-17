@@ -1501,16 +1501,6 @@
   dependencies:
     "@guardian/src-helpers" "^3.13.0"
 
-"@guardian/src-select@^3.7.0":
-  version "3.13.0"
-  resolved "https://registry.yarnpkg.com/@guardian/src-select/-/src-select-3.13.0.tgz#6db1dd7798cd490f207810c4a0b8d22b1e646aa7"
-  integrity sha512-iWYat2/7dO60U6Pfah2E2G5wva10fqaDiU+2662tgPWfllbg2D7YYzEUfh2mxSns77mvU7YYyDj2D8MaO6DkAg==
-  dependencies:
-    "@guardian/src-helpers" "^3.13.0"
-    "@guardian/src-icons" "^3.13.0"
-    "@guardian/src-label" "^3.13.0"
-    "@guardian/src-user-feedback" "^3.13.0"
-
 "@guardian/src-user-feedback@^3.13.0":
   version "3.13.0"
   resolved "https://registry.yarnpkg.com/@guardian/src-user-feedback/-/src-user-feedback-3.13.0.tgz#d4aaab7a27f7f457e2de18382c37bc0c83e5b1f8"
