@@ -9,9 +9,8 @@ import { act } from "@testing-library/react";
 import type { DynamicFieldDefinition } from "../../../plugin/fieldViews/DynamicFieldView";
 import { createEditorWithElements } from "../../../plugin/helpers/test";
 import { createContentAtomElement } from "../ContentAtomForm";
-import type { FetchContentAtomSchema } from "../ContentAtomSpec";
 
-const fetchData = () =>
+const fetchData = (customDataDefinitions?: DynamicFieldDefinition[]) => () =>
   Promise.resolve({
     defaultHtml: "",
     hasUnpublishedChanges: false,
@@ -19,6 +18,13 @@ const fetchData = () =>
     title: "Test atom",
     embedLink: "",
     editorLink: "",
+    ...(customDataDefinitions && {
+      data: {
+        interactive: {
+          customDataDefinitions,
+        },
+      },
+    }),
   });
 
 const definitions: DynamicFieldDefinition[] = [
@@ -33,9 +39,12 @@ const definitions: DynamicFieldDefinition[] = [
 
 const views: Array<ReturnType<typeof createEditorWithElements>["view"]> = [];
 
-const setup = (fetchSchema?: FetchContentAtomSchema, customData?: string) => {
+const setup = (
+  customDataDefinitions?: DynamicFieldDefinition[],
+  customData?: string
+) => {
   const editor = createEditorWithElements({
-    atom: createContentAtomElement(fetchData, fetchSchema),
+    atom: createContentAtomElement(fetchData(customDataDefinitions)),
   });
   views.push(editor.view);
   act(() => {
@@ -53,23 +62,10 @@ afterEach(() => {
 
 describe("content atom custom data", () => {
   it("adds fields after fetching the schema and populates matching ids", async () => {
-    let resolveSchema: ((schema: DynamicFieldDefinition[]) => void) | undefined;
-    const fetchSchema = jest.fn(
-      () =>
-        new Promise<DynamicFieldDefinition[]>((resolve) => {
-          resolveSchema = resolve;
-        })
-    );
     const editor = setup(
-      fetchSchema,
+      definitions,
       '{"title":"Saved title","body":"<p><strong>Saved body</strong></p>"}'
     );
-    expect(fetchSchema).toHaveBeenCalledWith("interactive", "atom-id");
-    expect(queryByText(editor.view.dom, "Custom title")).toBeNull();
-    await act(async () => {
-      resolveSchema?.(definitions);
-      await Promise.resolve();
-    });
     await waitFor(() => {
       expect(getByLabelText(editor.view.dom, "Custom title").textContent).toBe(
         "Saved title"
@@ -96,12 +92,9 @@ describe("content atom custom data", () => {
     ]);
   });
 
-  it("continues working without a schema callback or returned definitions", async () => {
+  it("continues working without a schema", async () => {
     const first = setup();
-    const second = setup(
-      () => Promise.resolve(undefined),
-      '{"untouched":"value"}'
-    );
+    const second = setup(undefined, '{"untouched":"value"}');
     await waitFor(() => {
       expect(
         getByText(first.view.dom, /Interactive\s+- Test atom/)
@@ -195,24 +188,13 @@ describe("content atom custom data", () => {
   });
 
   it("keeps raw text editable if a schema arrives and cannot parse it", async () => {
-    let resolveSchema: ((schema: DynamicFieldDefinition[]) => void) | undefined;
-    const editor = setup(
-      () =>
-        new Promise((resolve) => {
-          resolveSchema = resolve;
-        }),
-      '{"title":"Original"}'
-    );
+    const editor = setup(definitions, '{"title":"Original"}');
     const input = getByLabelText<HTMLTextAreaElement>(
       editor.view.dom,
       "Custom data"
     );
     act(() => {
       fireEvent.change(input, { target: { value: '{"title":' } });
-    });
-    await act(async () => {
-      resolveSchema?.(definitions);
-      await Promise.resolve();
     });
     await waitFor(() => {
       expect(
@@ -233,76 +215,21 @@ describe("content atom custom data", () => {
       )
     );
   });
-  it("shows schema fetch failures without removing the normal atom fields", async () => {
-    const editor = setup(() =>
-      Promise.reject(new Error("Service unavailable"))
-    );
-    await waitFor(() => {
-      expect(
-        getByText(editor.view.dom, "Unable to load custom field definitions.")
-      ).toBeTruthy();
-      expect(getByLabelText(editor.view.dom, "Weighting")).toBeTruthy();
-      expect(getByLabelText(editor.view.dom, "Custom data")).toBeTruthy();
-    });
-  });
 
   it("treats an empty schema as a defined schema", async () => {
-    const editor = setup(() => Promise.resolve([]), '{"title":"Original"}');
+    const editor = setup([], '{"title":"Original"}');
     await waitFor(() => {
       expect(editor.view.dom.querySelector('textarea[id$="-json"]')).toBeNull();
     });
   });
 
   it("shows invalid definitions as an error instead of mounting incorrect fields", async () => {
-    const editor = setup(() =>
-      Promise.resolve([definitions[0], definitions[0]])
-    );
+    const editor = setup([definitions[0], definitions[0]]);
     await waitFor(() => {
       expect(
         getByText(editor.view.dom, /Invalid or duplicate dynamic field/)
       ).toBeTruthy();
     });
     expect(queryByText(editor.view.dom, "Custom title")).toBeNull();
-  });
-
-  it("ignores a stale schema response when the atom identity changes", async () => {
-    let resolveOld: ((schema: DynamicFieldDefinition[]) => void) | undefined;
-    const fetchSchema = jest.fn((_: string, id: string) =>
-      id === "atom-id"
-        ? new Promise<DynamicFieldDefinition[]>((resolve) => {
-            resolveOld = resolve;
-          })
-        : Promise.resolve([
-            { id: "new", dataType: { text: {} }, name: "New field" },
-          ])
-    );
-    const editor = setup(fetchSchema);
-    act(() => {
-      let idPos: number | undefined;
-      editor.view.state.doc.descendants((node, pos) => {
-        if (node.type.name === "atom__id") {
-          idPos = pos + 1;
-        }
-      });
-      if (idPos === undefined) {
-        throw new Error("Missing id field");
-      }
-      editor.view.dispatch(
-        editor.view.state.tr.insertText(
-          "new-id",
-          idPos,
-          idPos + "atom-id".length
-        )
-      );
-    });
-    await waitFor(() =>
-      expect(getByLabelText(editor.view.dom, "New field")).toBeTruthy()
-    );
-    await act(async () => {
-      resolveOld?.(definitions);
-      await Promise.resolve();
-    });
-    expect(queryByText(editor.view.dom, "Custom title")).toBeNull();
-    expect(getByLabelText(editor.view.dom, "New field")).toBeTruthy();
   });
 });

@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Error } from "../../editorial-source-components/Error";
 import { FieldLayoutVertical } from "../../editorial-source-components/FieldLayout";
 import { Label, NonBoldLabel } from "../../editorial-source-components/Label";
-import type { DynamicFieldDefinition } from "../../plugin/fieldViews/DynamicFieldView";
 import { undefinedDropdownValue } from "../../plugin/helpers/constants";
 import { createReactElementSpec } from "../../renderers/react/createReactElementSpec";
 import { CustomCheckboxView } from "../../renderers/react/customFieldViewComponents/CustomCheckboxView";
@@ -13,11 +12,7 @@ import {
   DynamicFieldsView,
 } from "../../renderers/react/DynamicFieldsView";
 import { Preview } from "../helpers/Preview";
-import type {
-  ContentAtomData,
-  FetchContentAtomData,
-  FetchContentAtomSchema,
-} from "./ContentAtomSpec";
+import type { ContentAtomData, FetchContentAtomData } from "./ContentAtomSpec";
 import { contentAtomFields } from "./ContentAtomSpec";
 
 const interactiveOptions = [
@@ -29,8 +24,7 @@ const interactiveOptions = [
 ];
 
 export const createContentAtomElement = (
-  fetchContentAtomData: FetchContentAtomData,
-  fetchContentAtomSchema?: FetchContentAtomSchema
+  fetchContentAtomData: FetchContentAtomData
 ) =>
   createReactElementSpec({
     fieldDescriptions: contentAtomFields,
@@ -38,10 +32,6 @@ export const createContentAtomElement = (
       const [contentAtomData, setContentAtomData] = useState<
         ContentAtomData | undefined
       >(undefined);
-      const [customSchema, setCustomSchema] = useState<
-        readonly DynamicFieldDefinition[] | undefined
-      >();
-      const [schemaError, setSchemaError] = useState<string>();
 
       const {
         atomType: { value: atomType },
@@ -52,29 +42,6 @@ export const createContentAtomElement = (
         void fetchContentAtomData(atomType, id).then((data) => {
           setContentAtomData(data);
         });
-      }, [atomType, id]);
-
-      useEffect(() => {
-        let active = true;
-        setCustomSchema(undefined);
-        setSchemaError(undefined);
-        if (fetchContentAtomSchema) {
-          void fetchContentAtomSchema(atomType, id).then(
-            (schema) => {
-              if (active) {
-                setCustomSchema(schema);
-              }
-            },
-            () => {
-              if (active) {
-                setSchemaError("Unable to load custom field definitions.");
-              }
-            }
-          );
-        }
-        return () => {
-          active = false;
-        };
       }, [atomType, id]);
 
       const weightingOptions =
@@ -136,11 +103,13 @@ export const createContentAtomElement = (
                     <DynamicFieldHeading
                       id={fields.customData.view.getId()}
                       name={"Custom data"}
-                      errors={schemaError ? [{ error: schemaError }] : []}
                     />
                     <DynamicFieldsView
                       field={fields.customData}
-                      schema={customSchema}
+                      schema={
+                        contentAtomData?.data?.interactive
+                          ?.customDataDefinitions
+                      }
                     />
                   </>
                 );

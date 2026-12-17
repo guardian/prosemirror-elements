@@ -15,17 +15,17 @@ export type ContentAtomData = {
   title: string;
   embedLink: string;
   editorLink: string;
+  data?: {
+    interactive?: {
+      customDataDefinitions: DynamicFieldDefinition[];
+    };
+  };
 };
 
 export type FetchContentAtomData = (
   atomType: string,
   id: string
 ) => Promise<ContentAtomData>;
-
-export type FetchContentAtomSchema = (
-  atomType: string,
-  id: string
-) => Promise<readonly DynamicFieldDefinition[] | undefined>;
 
 export const contentAtomFields = {
   id: createTextField(),

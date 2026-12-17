@@ -15,7 +15,6 @@ import { createCartoonElement } from "../src/elements/cartoon/CartoonForm";
 import { codeElement } from "../src/elements/code/CodeElementForm";
 import { commentElement } from "../src/elements/comment/CommentForm";
 import { createContentAtomElement } from "../src/elements/content-atom/ContentAtomForm";
-import type { FetchContentAtomSchema } from "../src/elements/content-atom/ContentAtomSpec";
 import { createDemoImageElement } from "../src/elements/demo-image/DemoImageElementForm";
 import { deprecatedElement } from "../src/elements/deprecated/DeprecatedForm";
 import { createEmbedElement } from "../src/elements/embed/EmbedForm";
@@ -154,57 +153,6 @@ const standardElement = createStandardElement({
 
 const telemetryEventService = new UserTelemetryEventSender("example.com");
 
-const mockContentAtomSchema: FetchContentAtomSchema = (_, id) =>
-  new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(
-        id === sampleDynamicContentAtom.id
-          ? [
-              {
-                id: "heading",
-                dataType: {
-                  text: {
-                    defaultValue: "Default heading",
-                  },
-                },
-                name: "Heading",
-                description: "A text field defined by the mocked schema.",
-                audience: "editorial",
-              },
-              {
-                id: "configuration",
-                dataType: {
-                  text: {
-                    defaultValue: "standard",
-                  },
-                },
-                name: "Configuration",
-                description: "A setting for the atom developer.",
-                audience: "atom-developer",
-              },
-              {
-                id: "details",
-                dataType: {
-                  richText: {},
-                },
-                name: "Details",
-                description: "A rich-text field defined by the mocked schema.",
-              },
-              {
-                id: "developerNotes",
-                dataType: {
-                  richText: {},
-                },
-                name: "Developer notes",
-                description: "Rich-text notes for the atom developer.",
-                audience: "atom-developer",
-              },
-            ]
-          : undefined
-      );
-    }, 500);
-  });
-
 export const elements = {
   [demoImageElementName]: createDemoImageElement(
     onSelectImage,
@@ -256,22 +204,67 @@ export const elements = {
     checkThirdPartyTracking: mockThirdPartyTracking,
     createCaptionPlugins,
   }),
-  [contentAtomName]: createContentAtomElement(
-    () =>
-      Promise.resolve({
-        title: "Test Atom",
-        defaultHtml: `<div class="atom-Profile">
+  [contentAtomName]: createContentAtomElement((_: string, id: string) =>
+    Promise.resolve({
+      title: "Test Atom",
+      defaultHtml: `<div class="atom-Profile">
         <p><strong>Test item</strong></p>
         <p><p>-here is a test item</p></p>
         <p><strong>second post</strong></p>
         <p><p>- test</p></p>
       </div>`,
-        isPublished: false,
-        hasUnpublishedChanges: true,
-        embedLink: "https://example.com",
-        editorLink: "https://example.com",
+      isPublished: false,
+      hasUnpublishedChanges: true,
+      embedLink: "https://example.com",
+      editorLink: "https://example.com",
+      ...(id === sampleDynamicContentAtom.id && {
+        data: {
+          interactive: {
+            customDataDefinitions: [
+              {
+                id: "heading",
+                dataType: {
+                  text: {
+                    defaultValue: "Default heading",
+                  },
+                },
+                name: "Heading",
+                description: "A text field defined by the mocked schema.",
+                audience: "editorial",
+              },
+              {
+                id: "configuration",
+                dataType: {
+                  text: {
+                    defaultValue: "standard",
+                  },
+                },
+                name: "Configuration",
+                description: "A setting for the atom developer.",
+                audience: "atom-developer",
+              },
+              {
+                id: "details",
+                dataType: {
+                  richText: {},
+                },
+                name: "Details",
+                description: "A rich-text field defined by the mocked schema.",
+              },
+              {
+                id: "developerNotes",
+                dataType: {
+                  richText: {},
+                },
+                name: "Developer notes",
+                description: "Rich-text notes for the atom developer.",
+                audience: "atom-developer",
+              },
+            ],
+          },
+        },
       }),
-    mockContentAtomSchema
+    })
   ),
   [altStyleElementName]: keyTakeawaysElement,
   [repeaterElementName]: repeaterElement,
