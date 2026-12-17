@@ -1,7 +1,7 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { space } from "@guardian/source/foundations";
-import { Column, Columns } from "@guardian/src-layout";
+import { Column, Columns } from "@guardian/source/react-components";
 import React, { useContext, useEffect, useMemo } from "react";
 import { Button } from "../../editorial-source-components/Button";
 import { DemoFieldWrapper } from "../../editorial-source-components/DemoFieldWrapper";
