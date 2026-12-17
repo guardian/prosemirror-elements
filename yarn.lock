@@ -1511,15 +1511,6 @@
     "@guardian/src-label" "^3.13.0"
     "@guardian/src-user-feedback" "^3.13.0"
 
-"@guardian/src-text-input@^3.7.0":
-  version "3.13.0"
-  resolved "https://registry.yarnpkg.com/@guardian/src-text-input/-/src-text-input-3.13.0.tgz#6ef75a95a08d88524d0789f71cdbc0f17f7485ec"
-  integrity sha512-CuuAy+oCtXA7ba++dkPhdW/rbsDwR28fSYLOSCIuq+P5WE2iQYZHZcqc+13v5gvTkPxxvSrHEF8iq6hbZu/scg==
-  dependencies:
-    "@guardian/src-helpers" "^3.13.0"
-    "@guardian/src-label" "^3.13.0"
-    "@guardian/src-user-feedback" "^3.13.0"
-
 "@guardian/src-user-feedback@^3.13.0":
   version "3.13.0"
   resolved "https://registry.yarnpkg.com/@guardian/src-user-feedback/-/src-user-feedback-3.13.0.tgz#d4aaab7a27f7f457e2de18382c37bc0c83e5b1f8"
