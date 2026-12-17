@@ -10,7 +10,7 @@ import {
   SvgArrowDownStraight,
   SvgArrowUpStraight,
   SvgChevronRightDouble,
-} from "@guardian/src-icons";
+} from "@guardian/source/react-components";
 import type { MouseEventHandler } from "react";
 import React, { useState } from "react";
 import { SvgBin } from "../../editorial-source-components/SvgBin";
