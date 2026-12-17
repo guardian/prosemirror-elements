@@ -1,7 +1,7 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { space } from "@guardian/source/foundations";
-import { Option, Select } from "@guardian/src-select";
+import { Option, Select } from "@guardian/source/react-components";
 import React from "react";
 import type { Options } from "../plugin/fieldViews/DropdownFieldView";
 import { inputBorder } from "./inputBorder";
@@ -9,7 +9,7 @@ import { labelStyles } from "./Label";
 
 // These styles allow us to style the div, svg, and span elements in the Source Select Component.
 // However, they rely on it retaining its current structure, which is worth bearing in mind
-// if we decided to bump the version of @guardian/src-select
+// if we decided to bump the version of @guardian/source
 const SelectWrapper = styled.div<{ display: "block" | "inline" }>`
   white-space: nowrap;
   width: initial;
@@ -78,7 +78,7 @@ export const CustomDropdown = React.memo((props: CustomDropdownProps) => {
         label={props.label}
         onChange={props.onChange}
         value={props.selected}
-        css={selectStyles}
+        cssOverrides={selectStyles}
       >
         {props.options.map((option) => (
           <Option value={option.value} key={option.value}>
