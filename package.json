@@ -30,7 +30,6 @@
     "@guardian/src-checkbox": "^3.8.0",
     "@guardian/src-layout": "^3.8.0",
     "@guardian/src-select": "^3.7.0",
-    "@guardian/src-text-input": "^3.7.0",
     "@guardian/user-telemetry-client": "^1.0.1",
     "@popperjs/core": "^2.10.2",
     "@types/prosemirror-dev-tools": "^3.0.6",
