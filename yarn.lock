@@ -1460,15 +1460,6 @@
   dependencies:
     "@guardian/src-helpers" "^3.13.0"
 
-"@guardian/src-checkbox@^3.8.0":
-  version "3.13.0"
-  resolved "https://registry.yarnpkg.com/@guardian/src-checkbox/-/src-checkbox-3.13.0.tgz#cc3a24e73af64257d28eabbb5c249b797f269f12"
-  integrity sha512-O/QKsqr4Y35ysyjdLtH8ddM73bKoKI/6psKb4Jbz7UTmw4F2u3orv6qM6FvCHxQHuLBR4uokfZesEW34V4dkuw==
-  dependencies:
-    "@guardian/src-helpers" "^3.13.0"
-    "@guardian/src-label" "^3.13.0"
-    "@guardian/src-user-feedback" "^3.13.0"
-
 "@guardian/src-foundations@^3.13.0":
   version "3.13.0"
   resolved "https://registry.yarnpkg.com/@guardian/src-foundations/-/src-foundations-3.13.0.tgz#4a40ac6e2bd62b8bf8ef634e9084fcc8c640d8c7"
@@ -1481,26 +1472,6 @@
   dependencies:
     "@guardian/src-foundations" "^3.13.0"
     mini-svg-data-uri "^1.3.3"
-
-"@guardian/src-icons@^3.13.0":
-  version "3.13.0"
-  resolved "https://registry.yarnpkg.com/@guardian/src-icons/-/src-icons-3.13.0.tgz#60a244d7ad9e815ce8751a5ae1fd8d23335b5c57"
-  integrity sha512-SF7jGfc4nRE7LRu5ZAkAloJlR4B81b/w6EUzuxZCETVM18+s1rJtofOGK/lix08ZHGl2RlabJ8Kl80ZUf2jrBQ==
-
-"@guardian/src-label@^3.13.0":
-  version "3.13.0"
-  resolved "https://registry.yarnpkg.com/@guardian/src-label/-/src-label-3.13.0.tgz#c3717574352854d45fd48d1f0600c4f9ce202beb"
-  integrity sha512-5kESAxQZ1zUhv2xbwn4XF5PQZRrrq3qq5+V0IkEfz9X/NCxMmr3QHILcougeK0hXodZKZhwidBtqPvKz6hQU6A==
-  dependencies:
-    "@guardian/src-helpers" "^3.13.0"
-
-"@guardian/src-user-feedback@^3.13.0":
-  version "3.13.0"
-  resolved "https://registry.yarnpkg.com/@guardian/src-user-feedback/-/src-user-feedback-3.13.0.tgz#d4aaab7a27f7f457e2de18382c37bc0c83e5b1f8"
-  integrity sha512-IETf2hFVw6rLHOt3eTinH9ZmuIJD/G7xdHWRQ9CJjORrzdrtnjFGgtIp3QTqKbUF/XmvAGlEF7cdt/7Xk2Z9nQ==
-  dependencies:
-    "@guardian/src-helpers" "^3.13.0"
-    "@guardian/src-icons" "^3.13.0"
 
 "@guardian/user-telemetry-client@^1.0.1":
   version "1.2.1"

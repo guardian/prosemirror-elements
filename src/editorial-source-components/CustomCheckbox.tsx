@@ -1,11 +1,11 @@
 import { css } from "@emotion/react";
 import { space } from "@guardian/source/foundations";
-import { Checkbox, CheckboxGroup } from "@guardian/src-checkbox";
+import { Checkbox, CheckboxGroup } from "@guardian/source/react-components";
 import { labelStyles } from "./Label";
 
 // These styles allow us to style the div elements in the Source Checkbox Component.
 // However, they rely on it retaining its current structure, which is worth bearing in mind
-// if we decided to bump the version of @guardian/src-checkbox
+// if we decided to bump the version of @guardian/source
 const parentStyles = css`
   white-space: nowrap;
   div {
@@ -57,10 +57,10 @@ export const CustomCheckbox = (props: CustomCheckboxProps) => {
       <CheckboxGroup
         name="checkbox"
         error={props.error ? props.error : undefined}
-        css={checkboxGroupStyles}
+        cssOverrides={checkboxGroupStyles}
       >
         <Checkbox
-          css={checkboxStyles}
+          cssOverrides={checkboxStyles}
           value={props.text}
           label={props.text}
           checked={props.checked}
