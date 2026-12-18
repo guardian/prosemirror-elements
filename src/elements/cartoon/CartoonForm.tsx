@@ -278,7 +278,7 @@ const ImageThumbnail: FunctionComponent<{
       </div>
       {required && (
         <Button
-          css={css`
+          cssOverrides={css`
             margin-top: ${space[2]}px;
           `}
           priority="secondary"
