@@ -6,11 +6,18 @@ import {
   waitFor,
 } from "@testing-library/dom";
 import { act } from "@testing-library/react";
-import type { DynamicFieldDefinition } from "../../../plugin/fieldViews/DynamicFieldView";
+import { Plugin } from "prosemirror-state";
+import type {
+  DynamicFieldDefinition,
+  DynamicFieldSchemaDefinition,
+} from "../../../plugin/fieldViews/DynamicFieldView";
+import type { RichTextFieldDescription } from "../../../plugin/fieldViews/RichTextFieldView";
 import { createEditorWithElements } from "../../../plugin/helpers/test";
 import { createContentAtomElement } from "../ContentAtomForm";
 
-const fetchData = (customDataDefinitions?: DynamicFieldDefinition[]) => () =>
+const fetchData = (
+  customDataDefinitions?: DynamicFieldSchemaDefinition[]
+) => () =>
   Promise.resolve({
     defaultHtml: "",
     hasUnpublishedChanges: false,
@@ -40,11 +47,15 @@ const definitions: DynamicFieldDefinition[] = [
 const views: Array<ReturnType<typeof createEditorWithElements>["view"]> = [];
 
 const setup = (
-  customDataDefinitions?: DynamicFieldDefinition[],
-  customData?: string
+  customDataDefinitions?: DynamicFieldSchemaDefinition[],
+  customData?: string,
+  createCaptionPlugins?: RichTextFieldDescription["createPlugins"]
 ) => {
   const editor = createEditorWithElements({
-    atom: createContentAtomElement(fetchData(customDataDefinitions)),
+    atom: createContentAtomElement(
+      fetchData(customDataDefinitions),
+      createCaptionPlugins
+    ),
   });
   views.push(editor.view);
   act(() => {
@@ -61,6 +72,32 @@ afterEach(() => {
 });
 
 describe("content atom custom data", () => {
+  it("installs caption plugins on dynamic rich-text editors only", async () => {
+    const mounted = jest.fn();
+    const createRichTextPlugins: NonNullable<
+      RichTextFieldDescription["createPlugins"]
+    > = jest.fn(() => [
+      new Plugin({
+        view: (view) => {
+          mounted(view.state.doc.type.name);
+          return {};
+        },
+      }),
+    ]);
+    const editor = setup(
+      definitions,
+      '{"title":"Saved","body":"<p>Body</p>"}',
+      createRichTextPlugins
+    );
+    await waitFor(() => {
+      expect(getByLabelText(editor.view.dom, "body").textContent).toBe("Body");
+      expect(mounted).toHaveBeenCalledTimes(1);
+    });
+    expect(createRichTextPlugins).toHaveBeenCalledTimes(1);
+    expect(createRichTextPlugins).toHaveBeenCalledWith(editor.schema);
+    expect(mounted).toHaveBeenCalledWith("atom__customData__richText");
+  });
+
   it("adds fields after fetching the schema and populates matching ids", async () => {
     const editor = setup(
       definitions,
@@ -221,6 +258,36 @@ describe("content atom custom data", () => {
     await waitFor(() => {
       expect(editor.view.dom.querySelector('textarea[id$="-json"]')).toBeNull();
     });
+  });
+
+  it("renders supported fields when the fetched schema includes unsupported types", async () => {
+    const editor = setup(
+      [
+        { id: "count", dataType: { number: {} }, name: "Count" },
+        ...definitions,
+      ],
+      '{"count":42,"title":"Saved","body":"<p>Body</p>"}'
+    );
+    await waitFor(() => {
+      expect(getByLabelText(editor.view.dom, "Custom title").textContent).toBe(
+        "Saved"
+      );
+      expect(getByLabelText(editor.view.dom, "body").textContent).toBe("Body");
+    });
+    expect(queryByText(editor.view.dom, "Count")).toBeNull();
+    expect(
+      queryByText(editor.view.dom, /Invalid or duplicate dynamic field/)
+    ).toBeNull();
+    const node = editor.view.state.doc.firstChild;
+    if (!node) {
+      throw new Error("Element was not created");
+    }
+    expect(
+      JSON.parse(
+        editor.getElementDataFromNode(node, editor.serializer)?.values
+          .customData ?? ""
+      )
+    ).toMatchObject({ count: 42 });
   });
 
   it("shows invalid definitions as an error instead of mounting incorrect fields", async () => {

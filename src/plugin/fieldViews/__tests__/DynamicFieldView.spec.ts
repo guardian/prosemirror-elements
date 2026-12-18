@@ -229,6 +229,48 @@ describe("DynamicFieldView", () => {
     expect(editor.dynamicView.fields[0].value).toBe("Original");
   });
 
+  it("ignores unsupported types while preserving their values and supported fields", () => {
+    const editor = setup(
+      '{"title":"Original","other":{"nested":true},"body":"<p>Body</p>"}'
+    );
+    const unsupported = [
+      { id: "other", dataType: { number: {} } },
+      { id: "title", dataType: { markdown: {} } },
+    ];
+    editor.dynamicView.setSchema([
+      unsupported[0],
+      definitions[0],
+      unsupported[1],
+      definitions[1],
+    ]);
+    expect(editor.dynamicView.fields.map(({ name }) => name)).toEqual([
+      "title",
+      "body",
+    ]);
+    editor.dynamicView.fields[0].update("Updated");
+    expect(JSON.parse(editor.getData()?.customData ?? "")).toEqual({
+      title: "Updated",
+      other: { nested: true },
+      body: "<p>Body</p>",
+    });
+
+    editor.dynamicView.setSchema(unsupported);
+    expect(editor.dynamicView.fields).toEqual([]);
+    editor.dynamicView.setSchema(definitions);
+    expect(editor.dynamicView.fields.map(({ value }) => value)).toEqual([
+      "Updated",
+      "<p>Body</p>",
+    ]);
+    editor.view.state.doc.check();
+  });
+
+  it("treats a schema containing only unsupported types as empty", () => {
+    const editor = setup('{"other":');
+    editor.dynamicView.setSchema([{ id: "other", dataType: { number: {} } }]);
+    expect(editor.dynamicView.fields).toEqual([]);
+    expect(editor.getData()?.customData).toBe('{"other":');
+  });
+
   it("rejects malformed values when a schema is supplied, duplicate ids, incompatible types and non-string values", () => {
     ["null", "[]", "123", "invalid"].forEach((value) => {
       const editor = setup(value);
@@ -267,7 +309,6 @@ describe("DynamicFieldView", () => {
       { id: "missing-type", dataType: {} },
       { id: "multiple-types", dataType: { text: {}, richText: {} } },
       { id: "invalid-default", dataType: { text: { defaultValue: 1 } } },
-      { id: "unknown-type", dataType: { markdown: {} } },
     ] as unknown) as DynamicFieldDefinition[];
     expect(() => editor.dynamicView.setSchema(invalidDefinitions)).toThrow(
       "Invalid or duplicate dynamic field definition"

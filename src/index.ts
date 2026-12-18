@@ -14,6 +14,7 @@ export { createDynamicField } from "./plugin/fieldViews/DynamicFieldView";
 export type {
   DynamicFieldDataType,
   DynamicFieldDefinition,
+  DynamicFieldSchemaDefinition,
   DynamicFieldDescription,
   DynamicChildField,
   DynamicFieldView,

@@ -15,7 +15,7 @@ import { Label } from "../../editorial-source-components/Label";
 import { Tooltip } from "../../editorial-source-components/Tooltip";
 import type {
   DynamicChildField,
-  DynamicFieldDefinition,
+  DynamicFieldSchemaDefinition,
   DynamicFieldView,
 } from "../../plugin/fieldViews/DynamicFieldView";
 import type { Field } from "../../plugin/types/Element";
@@ -23,12 +23,12 @@ import { FieldComponent } from "./FieldComponent";
 
 type Props = {
   field: Field<DynamicFieldView>;
-  schema: readonly DynamicFieldDefinition[] | undefined;
+  schema: readonly DynamicFieldSchemaDefinition[] | undefined;
   headingComponent?: ComponentType<DynamicFieldHeadingProps>;
   headingStyle?: SerializedStyles;
 };
 
-const emptySchema: readonly DynamicFieldDefinition[] = [];
+const emptySchema: readonly DynamicFieldSchemaDefinition[] = [];
 
 export const defaultHeadingStyle = css`
   ${textSans.small({ fontWeight: "bold", lineHeight: "loose" })}

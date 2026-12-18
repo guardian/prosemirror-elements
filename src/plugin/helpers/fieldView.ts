@@ -106,7 +106,14 @@ export const getElementFieldViewFromType = (
 ) => {
   switch (field.type) {
     case "dynamic":
-      return new DynamicFieldView(node, view, getPos, offset, innerDecos);
+      return new DynamicFieldView(
+        node,
+        view,
+        getPos,
+        offset,
+        innerDecos,
+        field
+      );
     case "text":
       return new TextFieldView(node, view, getPos, offset, innerDecos, field);
     case "nestedElement":

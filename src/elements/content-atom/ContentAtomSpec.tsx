@@ -3,7 +3,8 @@ import {
   createCustomField,
 } from "../../plugin/fieldViews/CustomFieldView";
 import { createDynamicField } from "../../plugin/fieldViews/DynamicFieldView";
-import type { DynamicFieldDefinition } from "../../plugin/fieldViews/DynamicFieldView";
+import type { DynamicFieldSchemaDefinition } from "../../plugin/fieldViews/DynamicFieldView";
+import type { RichTextFieldDescription } from "../../plugin/fieldViews/RichTextFieldView";
 import { createTextField } from "../../plugin/fieldViews/TextFieldView";
 import { undefinedDropdownValue } from "../../plugin/helpers/constants";
 import { useTyperighterAttrs } from "../helpers/typerighter";
@@ -17,7 +18,7 @@ export type ContentAtomData = {
   editorLink: string;
   data?: {
     interactive?: {
-      customDataDefinitions: DynamicFieldDefinition[];
+      customDataDefinitions: DynamicFieldSchemaDefinition[];
     };
   };
 };
@@ -27,7 +28,9 @@ export type FetchContentAtomData = (
   id: string
 ) => Promise<ContentAtomData>;
 
-export const contentAtomFields = {
+export const createContentAtomFields = (
+  createRichTextPlugins?: RichTextFieldDescription["createPlugins"]
+) => ({
   id: createTextField(),
   atomType: createTextField(),
   role: createCustomDropdownField(undefinedDropdownValue, [
@@ -38,5 +41,8 @@ export const contentAtomFields = {
   customData: createDynamicField({
     absentOnEmpty: true,
     attrs: useTyperighterAttrs,
+    createRichTextPlugins,
   }),
-};
+});
+
+export const contentAtomFields = createContentAtomFields();

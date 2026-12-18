@@ -10,12 +10,14 @@ import type {
 import { DOMParser, DOMSerializer } from "prosemirror-model";
 import type { Selection } from "prosemirror-state";
 import type { DecorationSource, EditorView } from "prosemirror-view";
+import { useTyperighterAttrs } from "../../elements/helpers/typerighter";
+import { htmlMaxLength } from "../helpers/validation";
 import type { Field } from "../types/Element";
 import type { BaseFieldDescription } from "./FieldView";
 import { FieldContentType, FieldView } from "./FieldView";
 import type { RichTextFieldDescription } from "./RichTextFieldView";
 import {
-  createDefaultRichTextField,
+  createFlatRichTextField,
   RichTextFieldView,
 } from "./RichTextFieldView";
 import type { TextFieldDescription } from "./TextFieldView";
@@ -33,7 +35,20 @@ export type DynamicFieldDefinition = {
   audience?: "editorial" | "atom-developer";
 };
 
+export type DynamicFieldSchemaDefinition = Omit<
+  DynamicFieldDefinition,
+  "dataType"
+> & { dataType: unknown };
+
 type DynamicFieldType = "text" | "richText";
+
+const isUnsupportedDynamicFieldDataType = (dataType: unknown): boolean => {
+  if (!dataType || typeof dataType !== "object" || Array.isArray(dataType)) {
+    return false;
+  }
+  const keys = Object.keys(dataType);
+  return keys.length === 1 && keys[0] !== "text" && keys[0] !== "richText";
+};
 
 const isDynamicFieldDataType = (
   dataType: unknown
@@ -62,6 +77,11 @@ const isDynamicFieldDataType = (
   );
 };
 
+const isDynamicFieldDefinition = (
+  definition: DynamicFieldSchemaDefinition
+): definition is DynamicFieldDefinition =>
+  isDynamicFieldDataType(definition.dataType);
+
 const getDynamicFieldType = (
   dataType: DynamicFieldDataType
 ): DynamicFieldType => ("text" in dataType ? "text" : "richText");
@@ -81,6 +101,7 @@ const getDynamicFieldDefaultValue = (
 export interface DynamicFieldDescription extends BaseFieldDescription<string> {
   type: "dynamic";
   absentOnEmpty?: boolean;
+  createRichTextPlugins?: RichTextFieldDescription["createPlugins"];
   // Add additional attributes to the field and its child nodes.
   attrs?: Record<string, AttributeSpec>;
 }
@@ -254,7 +275,8 @@ export class DynamicFieldView extends FieldView<string> {
     private outerView: EditorView,
     private getPos: () => number,
     public offset: number,
-    private decorations: DecorationSource
+    private decorations: DecorationSource,
+    private description?: DynamicFieldDescription
   ) {
     super();
   }
@@ -266,22 +288,26 @@ export class DynamicFieldView extends FieldView<string> {
     };
   };
 
-  public setSchema(definitions: readonly DynamicFieldDefinition[]) {
-    if (definitions.length === 0) {
-      this.definitions = definitions;
+  public setSchema(schema: readonly DynamicFieldSchemaDefinition[]) {
+    const supported = schema.filter(
+      ({ dataType }) => !isUnsupportedDynamicFieldDataType(dataType)
+    );
+    if (supported.length === 0) {
+      this.definitions = [];
       this.onUpdate(this.node, this.offset, this.decorations);
       return;
     }
+    const definitions: DynamicFieldDefinition[] = [];
     const ids = new Set<string>();
     const initialValues = parseDynamicFieldValue(
       this.node.attrs.initialValue as string
     );
-    definitions.forEach((definition) => {
+    supported.forEach((definition) => {
       if (
         !definition.id ||
         ids.has(definition.id) ||
         !isDynamicFieldAudience(definition.audience) ||
-        !isDynamicFieldDataType(definition.dataType)
+        !isDynamicFieldDefinition(definition)
       ) {
         throw new Error(
           "[prosemirror-elements]: Invalid or duplicate dynamic field definition."
@@ -296,6 +322,7 @@ export class DynamicFieldView extends FieldView<string> {
           `[prosemirror-elements]: Dynamic field "${definition.id}" must contain a string.`
         );
       }
+      definitions.push(definition);
     });
     const existing = new Map<string, Node>();
     this.node.forEach((child) => {
@@ -370,7 +397,13 @@ export class DynamicFieldView extends FieldView<string> {
         const description: TextFieldDescription | RichTextFieldDescription =
           getDynamicFieldType(definition.dataType) === "text"
             ? createTextField()
-            : createDefaultRichTextField();
+            : createFlatRichTextField({
+                createPlugins: this.description?.createRichTextPlugins,
+                marks: "em strong link strike",
+                validators: [htmlMaxLength(600, undefined, "WARN")],
+                placeholder: "Enter a caption for this media…",
+                attrs: useTyperighterAttrs,
+              });
         const view =
           description.type === "text"
             ? new TextFieldView(

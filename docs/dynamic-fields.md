@@ -13,13 +13,13 @@ import {
   createDynamicField,
   DynamicFieldsView,
 } from "@guardian/prosemirror-elements";
-import type { DynamicFieldDefinition } from "@guardian/prosemirror-elements";
+import type { DynamicFieldSchemaDefinition } from "@guardian/prosemirror-elements";
 
 const fieldDescriptions = {
   customData: createDynamicField({ absentOnEmpty: true }),
 };
 
-const fetchedDefinitions: DynamicFieldDefinition[] = [
+const fetchedDefinitions: DynamicFieldSchemaDefinition[] = [
   { id: "heading", dataType: { text: {} }, name: "Heading" },
   {
     id: "details",
@@ -44,6 +44,8 @@ and renders editorial fields first, followed by atom-developer fields in a
 collapsed disclosure. Fields without an `audience` are treated as editorial.
 Definition order is preserved within each group. Labels use `name` (or `id`),
 and rich-text children use the existing default rich-text editor.
+Definitions with unsupported data types are ignored; their saved values are
+preserved. Malformed `text` and `richText` configurations remain errors.
 
 When the schema is `undefined`, the renderer provides an editable raw text
 field and saves any string without validation. An empty schema array is a
@@ -75,9 +77,5 @@ members, plus its `definition`. Call `setSchema` outside the NodeView render/upd
 cycle because it can dispatch a document transaction. The React renderer handles
 this scheduling and cleanup.
 
-The built-in `createContentAtomElement` accepts an optional second callback,
-`fetchContentAtomSchema(atomType, id)`, returning
-`Promise<readonly DynamicFieldDefinition[] | undefined>`. Existing one-argument
-usage remains supported. The form fetches definitions when atom identity changes,
-ignores stale schema responses, and reports schema-fetch failures without removing
-the standard atom controls.
+Use the `createRichTextPlugins` option on `createDynamicField` to supply plugins
+for each dynamic rich-text editor.
