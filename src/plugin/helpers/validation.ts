@@ -236,3 +236,18 @@ export const validHexidecimalValue = (
   }
   return [];
 };
+
+export const jsonValidator: FieldValidator = (fieldValue) => {
+  if (typeof fieldValue !== "string" || fieldValue === "") {
+    return [];
+  }
+  try {
+    JSON.parse(fieldValue);
+    return [];
+  } catch (e) {
+    const message = `Invalid JSON: ${
+      e instanceof Error ? e.message : String(e)
+    }`;
+    return [{ error: message, message, level: "WARN" }];
+  }
+};

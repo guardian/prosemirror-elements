@@ -1,12 +1,65 @@
+import { createDynamicField } from "../../fieldViews/DynamicFieldView";
 import { createDefaultRichTextField } from "../../fieldViews/RichTextFieldView";
 import {
   createElementValidator,
   createValidator,
+  jsonValidator,
   maxLength,
   required,
 } from "../validation";
 
 describe("Validation helpers", () => {
+  describe("dynamic field JSON validation", () => {
+    const validate = createElementValidator({
+      customData: createDynamicField({
+        validators: [jsonValidator],
+      }),
+    });
+
+    it.each([undefined, "", "{}", ' {"value":1} ', "[]", "null", "123"])(
+      "accepts optional or valid JSON: %s",
+      (customData) => {
+        expect(validate({ customData })?.customData).toEqual([]);
+      }
+    );
+
+    it.each([" ", '{"value":', "not JSON"])(
+      "warns for invalid JSON: %s",
+      (customData) => {
+        const errors = validate({ customData })?.customData;
+        expect(errors).toHaveLength(1);
+        expect(errors?.[0].error).toMatch(/^Invalid JSON:/);
+        expect(errors?.[0].message).toBe(errors?.[0].error);
+        expect(errors?.[0].level).toBe("WARN");
+      }
+    );
+
+    it("runs supplied validators in addition to JSON validation", () => {
+      const customValidator = jest.fn(() => [
+        { error: "Custom", message: "Custom error", level: "ERROR" as const },
+      ]);
+      const validateWithCustom = createElementValidator({
+        customData: createDynamicField({
+          validators: [jsonValidator, required(), customValidator],
+        }),
+      });
+
+      expect(validateWithCustom({ customData: "" })?.customData).toEqual([
+        {
+          error: "Required",
+          message: "customData is required",
+          level: "ERROR",
+        },
+        { error: "Custom", message: "Custom error", level: "ERROR" },
+      ]);
+      const errors = validateWithCustom({ customData: "invalid" })?.customData;
+      expect(errors).toHaveLength(2);
+      expect(errors?.[0].error).toMatch(/^Invalid JSON:/);
+      expect(errors?.[1].error).toBe("Custom");
+      expect(customValidator).toHaveBeenLastCalledWith("invalid", "customData");
+    });
+  });
+
   describe("createValidator", () => {
     it("should receive a validation map, and return the results of validators", () => {
       const validator = createValidator({

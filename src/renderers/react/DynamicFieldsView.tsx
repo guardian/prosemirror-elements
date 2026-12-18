@@ -102,6 +102,10 @@ export const DynamicFieldsView = ({
 }: Props) => {
   const [children, setChildren] = useState(field.view.fields);
   const [error, setError] = useState<string>();
+  const validationErrors =
+    field.errors.length > 0 ? (
+      <Error>{field.errors.map(({ error }) => error).join(", ")}</Error>
+    ) : null;
 
   useEffect(() => {
     setChildren(field.view.fields);
@@ -126,6 +130,7 @@ export const DynamicFieldsView = ({
   if (schema === undefined || error) {
     return (
       <>
+        {validationErrors}
         {error && schema !== undefined && <Error>{error}</Error>}
         <RawInput
           id={field.view.getId()}
@@ -184,6 +189,7 @@ export const DynamicFieldsView = ({
 
   return (
     <>
+      {validationErrors}
       {renderFields(editorialFields)}
       {developerFields.length > 0 && (
         <Details>

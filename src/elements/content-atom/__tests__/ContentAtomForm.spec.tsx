@@ -166,6 +166,7 @@ describe("content atom custom data", () => {
       fireEvent.change(input, { target: { value: '{"title":' } });
     });
     expect(input.value).toBe('{"title":');
+    expect(getByText(editor.view.dom, /^Invalid JSON:/)).toBeTruthy();
     const getCustomData = () => {
       const node = editor.view.state.doc.firstChild;
       if (!node) {
@@ -183,6 +184,7 @@ describe("content atom custom data", () => {
       expect(input.value).toBe(value);
       expect(getCustomData()).toBe(value);
     }
+    expect(queryByText(editor.view.dom, /^Invalid JSON:/)).toBeNull();
     await waitFor(() =>
       expect(
         getByText(editor.view.dom, /Interactive\s+- Test atom/)
@@ -240,7 +242,8 @@ describe("content atom custom data", () => {
           .value
       ).toBe('{"title":');
       expect(queryByText(editor.view.dom, "Custom title")).toBeNull();
-      expect(getByText(editor.view.dom, /Unexpected end/)).toBeTruthy();
+      expect(getByText(editor.view.dom, /^Invalid JSON:/)).toBeTruthy();
+      expect(getByText(editor.view.dom, /^Unexpected end/)).toBeTruthy();
     });
     act(() => {
       fireEvent.change(getByLabelText(editor.view.dom, "Custom data"), {
@@ -252,6 +255,7 @@ describe("content atom custom data", () => {
         "Changed"
       )
     );
+    expect(queryByText(editor.view.dom, /^Invalid JSON:/)).toBeNull();
   });
 
   it("treats an empty schema as a defined schema", async () => {

@@ -7,6 +7,7 @@ import type { DynamicFieldSchemaDefinition } from "../../plugin/fieldViews/Dynam
 import type { RichTextFieldDescription } from "../../plugin/fieldViews/RichTextFieldView";
 import { createTextField } from "../../plugin/fieldViews/TextFieldView";
 import { undefinedDropdownValue } from "../../plugin/helpers/constants";
+import { jsonValidator } from "../../plugin/helpers/validation";
 import { useTyperighterAttrs } from "../helpers/typerighter";
 
 export type ContentAtomData = {
@@ -42,6 +43,7 @@ export const createContentAtomFields = (
     absentOnEmpty: true,
     attrs: useTyperighterAttrs,
     createRichTextPlugins,
+    validators: [jsonValidator],
   }),
 });
 

@@ -20,12 +20,13 @@ const fieldDescriptions = {
 };
 
 const fetchedDefinitions: DynamicFieldSchemaDefinition[] = [
-  { id: "heading", dataType: { text: {} }, name: "Heading" },
+  { id: "heading", dataType: { text: {} }, name: "Heading", audience: "editorial" },
   {
     id: "details",
     dataType: { richText: {} },
     name: "Details",
     description: "Additional information",
+    audience: "editorial",
   },
   {
     id: "configuration",
@@ -41,7 +42,7 @@ const fetchedDefinitions: DynamicFieldSchemaDefinition[] = [
 The consuming application owns HTTP requests and loading state. Pass `undefined`
 while loading or when no schema is defined. The renderer displays schema errors
 and renders editorial fields first, followed by atom-developer fields in a
-collapsed disclosure. Fields without an `audience` are treated as editorial.
+collapsed disclosure. Every definition requires an `audience`.
 Definition order is preserved within each group. Labels use `name` (or `id`),
 and rich-text children use the existing default rich-text editor.
 Definitions with unsupported data types display a field heading, and an
@@ -49,7 +50,9 @@ unsupported-field message instead of an editor; their saved values are
 preserved. Malformed `text` and `richText` configurations remain errors.
 
 When the schema is `undefined`, the renderer provides an editable raw text
-field and saves any string without validation. An empty schema array is a
+field. Invalid JSON produces a warning but remains editable and is saved
+unchanged. An empty value is allowed. Additional field validators supplied to
+`createDynamicField` run alongside the JSON validator. An empty schema array is a
 defined schema and renders no child fields. If a schema cannot be applied to
 the saved value, the renderer displays the error and keeps the raw field
 available for editing.
