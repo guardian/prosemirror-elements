@@ -65,7 +65,6 @@
     "@types/react-dom": "^17.0.2",
     "@typescript-eslint/eslint-plugin": "^4.22.1",
     "@typescript-eslint/parser": "^4.22.1",
-    "conventional-changelog-conventionalcommits": "^4.6.3",
     "cypress": "^14.5.1",
     "eslint": "~7.25.0",
     "eslint-config-prettier": "~8.3.0",
@@ -82,8 +81,7 @@
     "wait-on": "^5.3.0",
     "webpack": "5.94.0",
     "webpack-cli": "5.1.4",
-    "webpack-dev-server": "5.2.0",
-    "webpack-node-externals": "^3.0.0"
+    "webpack-dev-server": "5.2.0"
   },
   "resolutions": {
     "**/express/path-to-regexp": "0.1.13"
