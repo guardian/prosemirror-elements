@@ -1,7 +1,9 @@
 import styled from "@emotion/styled";
-import { background, border } from "@guardian/src-foundations";
-import { focusHalo } from "@guardian/src-foundations/accessibility";
-import { body } from "@guardian/src-foundations/typography";
+import {
+  focusHalo,
+  palette,
+  textEgyptian15,
+} from "@guardian/source/foundations";
 import { inputBorder } from "./inputBorder";
 
 export const Editor = styled.div<{
@@ -9,20 +11,20 @@ export const Editor = styled.div<{
   useAlternateStyles?: boolean;
 }>`
   flex-grow: 1;
-  ${({ useAlternateStyles }) => (useAlternateStyles ? null : body.small())}
+  ${({ useAlternateStyles }) => (useAlternateStyles ? null : textEgyptian15)}
   ${({ useAlternateStyles }) =>
     useAlternateStyles
       ? null
       : ".ProseMirrorElements__NestedElementField { margin-top: -1px; }"}
   .ProseMirrorElements__RichTextField, .ProseMirrorElements__TextField {
-    background-color: ${background.primary};
+    background-color: ${palette.neutral[100]};
   }
   .ProseMirrorElements__RichTextField,
   .ProseMirrorElements__TextField,
   .ProseMirrorElements__NestedElementField {
     ${inputBorder}
     &:active {
-      border: 1px solid ${background.inputChecked};
+      border: 1px solid ${palette.focus[400]};
     }
     &:focus {
       ${focusHalo}
@@ -30,7 +32,7 @@ export const Editor = styled.div<{
     ${({ hasValidationErrors }) =>
       !!hasValidationErrors &&
       `
-        outline: 1px solid ${border.error};
+        outline: 1px solid ${palette.error[400]};
         outline-offset: -1px;
       `}
   }
@@ -42,7 +44,7 @@ export const Editor = styled.div<{
   .ProseMirrorElements__NestedElementField {
     &:focus-within {
       ${focusHalo};
-      outline: 1px solid ${background.inputChecked};
+      outline: 1px solid ${palette.focus[400]};
       outline-offset: -1px;
     }
   }

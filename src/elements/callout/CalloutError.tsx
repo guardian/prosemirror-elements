@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
-import { space, text } from "@guardian/src-foundations";
-import { SvgAlertTriangle } from "@guardian/src-icons";
+import { palette, space } from "@guardian/source/foundations";
+import { SvgAlertRound } from "@guardian/source/react-components";
 import { Error } from "../../editorial-source-components/Error";
 import { CalloutTableHeader } from "./CalloutTable";
 import type { Campaign } from "./CalloutTypes";
@@ -14,7 +14,7 @@ const error = css`
   align-items: center;
   svg {
     height: 20px;
-    fill: ${text.error};
+    fill: ${palette.error[400]};
     margin-right: ${space[1]}px;
   }
   a {
@@ -39,7 +39,7 @@ export const CalloutError = ({
   return callout && isExpired ? (
     <>
       <Error css={[error, marginBottom]}>
-        <SvgAlertTriangle />
+        <SvgAlertRound />
         <p>This callout has expired and will not appear in the article.</p>
       </Error>
       <CalloutTableHeader
@@ -53,7 +53,7 @@ export const CalloutError = ({
   ) : (
     <div>
       <Error css={[error, marginBottom]}>
-        <SvgAlertTriangle />
+        <SvgAlertRound />
         Composer was unable to find this callout.
         <a href={`${targetingUrl}`}>Open in targeting tool</a>
       </Error>
