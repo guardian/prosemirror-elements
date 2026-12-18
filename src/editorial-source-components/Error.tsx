@@ -7,7 +7,7 @@ export const errorStyles = css`
   font-family: "Guardian Agate Sans";
   text-transform: none;
   display: block;
-  color: ${palette.error};
+  color: ${palette.error[400]};
   user-select: none;
 `;
 
