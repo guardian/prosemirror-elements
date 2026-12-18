@@ -3,13 +3,18 @@ import { useEffect, useState } from "react";
 import { Error } from "../../editorial-source-components/Error";
 import { FieldLayoutVertical } from "../../editorial-source-components/FieldLayout";
 import { Label, NonBoldLabel } from "../../editorial-source-components/Label";
+import type { RichTextFieldDescription } from "../../plugin/fieldViews/RichTextFieldView";
 import { undefinedDropdownValue } from "../../plugin/helpers/constants";
 import { createReactElementSpec } from "../../renderers/react/createReactElementSpec";
 import { CustomCheckboxView } from "../../renderers/react/customFieldViewComponents/CustomCheckboxView";
 import { CustomDropdownView } from "../../renderers/react/customFieldViewComponents/CustomDropdownView";
+import {
+  DynamicFieldHeading,
+  DynamicFieldsView,
+} from "../../renderers/react/DynamicFieldsView";
 import { Preview } from "../helpers/Preview";
 import type { ContentAtomData, FetchContentAtomData } from "./ContentAtomSpec";
-import { contentAtomFields } from "./ContentAtomSpec";
+import { createContentAtomFields } from "./ContentAtomSpec";
 
 const interactiveOptions = [
   { text: "inline (default)", value: undefinedDropdownValue },
@@ -20,10 +25,11 @@ const interactiveOptions = [
 ];
 
 export const createContentAtomElement = (
-  fetchContentAtomData: FetchContentAtomData
+  fetchContentAtomData: FetchContentAtomData,
+  createRichTextPlugins?: RichTextFieldDescription["createPlugins"]
 ) =>
   createReactElementSpec({
-    fieldDescriptions: contentAtomFields,
+    fieldDescriptions: createContentAtomFields(createRichTextPlugins),
     component: ({ fields }) => {
       const [contentAtomData, setContentAtomData] = useState<
         ContentAtomData | undefined
@@ -92,6 +98,24 @@ export const createContentAtomElement = (
               field={fields.isMandatory}
               label="This element is required for publication"
             />
+            {atomType === "interactive" &&
+              (() => {
+                return (
+                  <>
+                    <DynamicFieldHeading
+                      id={fields.customData.view.getId()}
+                      name={"Custom data"}
+                    />
+                    <DynamicFieldsView
+                      field={fields.customData}
+                      schema={
+                        contentAtomData?.data?.interactive
+                          ?.customDataDefinitions
+                      }
+                    />
+                  </>
+                );
+              })()}
           </FieldLayoutVertical>
         </div>
       );

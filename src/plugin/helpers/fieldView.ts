@@ -5,6 +5,7 @@ import type { CheckboxValue } from "../fieldViews/CheckboxFieldView";
 import type { CustomFieldDescription } from "../fieldViews/CustomFieldView";
 import { CustomFieldView } from "../fieldViews/CustomFieldView";
 import { DropdownFieldView } from "../fieldViews/DropdownFieldView";
+import { DynamicFieldView } from "../fieldViews/DynamicFieldView";
 import { NestedElementFieldView } from "../fieldViews/NestedElementFieldView";
 import type { RepeaterFieldDescription } from "../fieldViews/RepeaterFieldView";
 import { RepeaterFieldView } from "../fieldViews/RepeaterFieldView";
@@ -15,6 +16,7 @@ import type { ExternalElementData } from "./element";
 import type { KeysWithValsOfType, Optional } from "./types";
 
 export const fieldTypeToViewMap = {
+  [DynamicFieldView.fieldType]: DynamicFieldView,
   [TextFieldView.fieldType]: TextFieldView,
   [NestedElementFieldView.fieldType]: NestedElementFieldView,
   [RichTextFieldView.fieldType]: RichTextFieldView,
@@ -25,6 +27,7 @@ export const fieldTypeToViewMap = {
 };
 
 export type FieldTypeToViewMap<Field> = {
+  [DynamicFieldView.fieldType]: DynamicFieldView;
   [TextFieldView.fieldType]: TextFieldView;
   [NestedElementFieldView.fieldType]: NestedElementFieldView;
   [RichTextFieldView.fieldType]: RichTextFieldView;
@@ -43,6 +46,7 @@ export type FieldTypeToValueMap<
   FDesc extends FieldDescriptions<string>,
   Name extends keyof FDesc
 > = {
+  [DynamicFieldView.fieldType]: string;
   [TextFieldView.fieldType]: string;
   [NestedElementFieldView.fieldType]: ExternalElementData[];
   [RichTextFieldView.fieldType]: string;
@@ -101,6 +105,15 @@ export const getElementFieldViewFromType = (
   { node, view, getPos, offset, innerDecos }: Options
 ) => {
   switch (field.type) {
+    case "dynamic":
+      return new DynamicFieldView(
+        node,
+        view,
+        getPos,
+        offset,
+        innerDecos,
+        field
+      );
     case "text":
       return new TextFieldView(node, view, getPos, offset, innerDecos, field);
     case "nestedElement":

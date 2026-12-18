@@ -13,6 +13,10 @@ import type {
   DropdownFieldDescription,
   DropdownFieldView,
 } from "../fieldViews/DropdownFieldView";
+import type {
+  DynamicFieldDescription,
+  DynamicFieldView,
+} from "../fieldViews/DynamicFieldView";
 import type { FieldView } from "../fieldViews/FieldView";
 import type { NestedElementFieldDescription } from "../fieldViews/NestedElementFieldView";
 import type {
@@ -36,6 +40,7 @@ import type {
 import type { CommandCreator } from "./Commands";
 
 export type FieldDescription =
+  | DynamicFieldDescription
   | TextFieldDescription
   | RichTextFieldDescription
   | CheckboxFieldDescription
@@ -54,6 +59,7 @@ export type SchemaFromElementFieldDescriptions<
 > = Schema<Extract<keyof FDesc, string>>;
 
 export type FieldViews =
+  | DynamicFieldView
   | TextFieldView
   | RichTextFieldView
   | CheckboxFieldView

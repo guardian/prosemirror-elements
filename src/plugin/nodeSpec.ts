@@ -2,6 +2,7 @@ import OrderedMap from "orderedmap";
 import type { Node, NodeSpec, NodeType, Schema } from "prosemirror-model";
 import { DOMParser } from "prosemirror-model";
 import { useTyperighterAttrs } from "../elements/helpers/typerighter";
+import { getDynamicFieldNodeSpec } from "./fieldViews/DynamicFieldView";
 import { FieldContentType } from "./fieldViews/FieldView";
 import {
   isNestedElementAttribute,
@@ -107,6 +108,8 @@ export const getNodeSpecForField = (
   const nodeName = getNodeNameFromField(fieldName, elementName);
 
   switch (field.type) {
+    case "dynamic":
+      return getDynamicFieldNodeSpec(nodeName, fieldGroupName, field.attrs);
     case "text": {
       return {
         [nodeName]: {
@@ -355,6 +358,9 @@ export const createNodesForFieldValues = <
       fieldTypeToViewMap[field.type].defaultValue; // The default value supplied by the FieldView
 
     switch (fieldView.fieldContentType) {
+      case FieldContentType.DYNAMIC: {
+        return [nodeType.create({ initialValue: fieldValue as string })];
+      }
       case FieldContentType.CONTENT: {
         let content = fieldValue as string;
 
