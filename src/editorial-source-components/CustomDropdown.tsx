@@ -12,16 +12,19 @@ import { labelStyles } from "./Label";
 // if we decided to bump the version of @guardian/source
 const SelectWrapper = styled.div<{ display: "block" | "inline" }>`
   white-space: nowrap;
-  width: initial;
+  width: fit-content;
   div {
     display: flex;
     :first-of-type {
       ${labelStyles}
       ${({ display }) => display === "block" && `margin-bottom: ${space[2]}px;`}
     }
-    // hide the select chevron from Source
+    // resize the chevron svg to sit in the right place
     select ~ svg {
-      display: none;
+      width: ${space[6]}px;
+      height: ${space[6]}px;
+      top: 0px;
+      right: ${space[1]}px;
     }
   }
   span {
