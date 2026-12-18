@@ -25,14 +25,22 @@ import { createTextField, TextFieldView } from "./TextFieldView";
 
 export type DynamicFieldDataType =
   | { text: { defaultValue?: string } }
-  | { richText: { defaultValue?: string } };
+  | { richText: { defaultValue?: string } }
+  | { number: { defaultValue?: number; min?: number; max?: number } }
+  | {
+      enumeration: {
+        options: Array<{ value: string; label: string }>;
+        defaultValue?: string;
+      };
+    }
+  | { boolean: { defaultValue?: boolean } };
 
 export type DynamicFieldDefinition = {
   id: string;
   dataType: DynamicFieldDataType;
   name?: string;
   description?: string;
-  audience?: "editorial" | "atom-developer";
+  audience: "editorial" | "atom-developer";
 };
 
 export type DynamicFieldSchemaDefinition = Omit<
@@ -52,7 +60,7 @@ export const isUnsupportedDynamicFieldDataType = (
   return keys.length === 1 && keys[0] !== "text" && keys[0] !== "richText";
 };
 
-const isDynamicFieldDataType = (
+const isSupportedDynamicFieldDataType = (
   dataType: unknown
 ): dataType is DynamicFieldDataType => {
   if (
@@ -82,23 +90,25 @@ const isDynamicFieldDataType = (
 const isDynamicFieldDefinition = (
   definition: DynamicFieldSchemaDefinition
 ): definition is DynamicFieldDefinition =>
-  isDynamicFieldDataType(definition.dataType);
+  isSupportedDynamicFieldDataType(definition.dataType);
 
 const getDynamicFieldType = (
   dataType: DynamicFieldDataType
 ): DynamicFieldType => ("text" in dataType ? "text" : "richText");
 
 const isDynamicFieldAudience = (audience: unknown): boolean =>
-  audience === undefined ||
-  audience === "editorial" ||
-  audience === "atom-developer";
+  audience === "editorial" || audience === "atom-developer";
 
 const getDynamicFieldDefaultValue = (
   dataType: DynamicFieldDataType
-): string | undefined =>
-  "text" in dataType
-    ? dataType.text.defaultValue
-    : dataType.richText.defaultValue;
+): string | undefined => {
+  if ("text" in dataType) {
+    return dataType.text.defaultValue;
+  } else if ("richText" in dataType) {
+    return dataType.richText.defaultValue;
+  }
+  return undefined;
+};
 
 export interface DynamicFieldDescription extends BaseFieldDescription<string> {
   type: "dynamic";

@@ -40,8 +40,9 @@ const definitions: DynamicFieldDefinition[] = [
     dataType: { text: {} },
     name: "Custom title",
     description: "A title",
+    audience: "editorial",
   },
-  { id: "body", dataType: { richText: {} } },
+  { id: "body", dataType: { richText: {} }, audience: "editorial" },
 ];
 
 const views: Array<ReturnType<typeof createEditorWithElements>["view"]> = [];
@@ -263,7 +264,12 @@ describe("content atom custom data", () => {
   it("renders supported fields when the fetched schema includes unsupported types", async () => {
     const editor = setup(
       [
-        { id: "count", dataType: { number: {} }, name: "Count" },
+        {
+          id: "count",
+          dataType: { number: {} },
+          name: "Count",
+          audience: "editorial",
+        },
         ...definitions,
       ],
       '{"count":42,"title":"Saved","body":"<p>Body</p>"}'
@@ -295,7 +301,10 @@ describe("content atom custom data", () => {
 
   it("shows a notice for an unsupported-only schema without changing raw data", async () => {
     const value = '{"count":';
-    const editor = setup([{ id: "count", dataType: { number: {} } }], value);
+    const editor = setup(
+      [{ id: "count", dataType: { number: {} }, audience: "editorial" }],
+      value
+    );
     await waitFor(() => {
       expect(getByText(editor.view.dom, "count")).toBeTruthy();
       expect(

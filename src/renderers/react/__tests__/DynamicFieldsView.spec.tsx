@@ -22,8 +22,9 @@ const schema: DynamicFieldDefinition[] = [
     dataType: { text: {} },
     name: "Title",
     description: "Help",
+    audience: "editorial",
   },
-  { id: "body", dataType: { richText: {} } },
+  { id: "body", dataType: { richText: {} }, audience: "editorial" },
 ];
 
 const CustomHeading = ({
@@ -49,9 +50,15 @@ describe("DynamicFieldsView", () => {
         name: "Unsupported",
         description: "Help for unsupported",
         dataType: { image: {} },
+        audience: "editorial",
       },
-      { id: "title", name: "Title", dataType: { text: {} } },
-      { id: "other", dataType: { boolean: {} } },
+      {
+        id: "title",
+        name: "Title",
+        dataType: { text: {} },
+        audience: "editorial",
+      },
+      { id: "other", dataType: { boolean: {} }, audience: "editorial" },
     ];
     const element = createReactElementSpec({
       fieldDescriptions: { customData: createDynamicField() },
@@ -128,7 +135,7 @@ describe("DynamicFieldsView", () => {
       { id: "dev1", dataType: { text: {} }, audience: "atom-developer" },
       { id: "editor1", dataType: { text: {} }, audience: "editorial" },
       { id: "dev2", dataType: { richText: {} }, audience: "atom-developer" },
-      { id: "editor2", dataType: { text: {} } },
+      { id: "editor2", dataType: { text: {} }, audience: "editorial" },
     ];
     const element = createReactElementSpec({
       fieldDescriptions: { customData: createDynamicField() },

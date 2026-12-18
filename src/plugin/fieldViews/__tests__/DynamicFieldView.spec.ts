@@ -11,12 +11,18 @@ import type { DynamicFieldDefinition } from "../DynamicFieldView";
 import { createTextField } from "../TextFieldView";
 
 const definitions: DynamicFieldDefinition[] = [
-  { id: "title", dataType: { text: {} }, name: "Title" },
+  {
+    id: "title",
+    dataType: { text: {} },
+    name: "Title",
+    audience: "editorial",
+  },
   {
     id: "body",
     dataType: { richText: {} },
     name: "Body",
     description: "Details",
+    audience: "editorial",
   },
 ];
 
@@ -148,14 +154,17 @@ describe("DynamicFieldView", () => {
       {
         id: "title",
         dataType: { text: { defaultValue: "Default title" } },
+        audience: "editorial",
       },
       {
         id: "body",
         dataType: { richText: { defaultValue: "<p>Default body</p>" } },
+        audience: "editorial",
       },
       {
         id: "explicit",
         dataType: { text: { defaultValue: "Not used" } },
+        audience: "editorial",
       },
     ]);
 
@@ -234,8 +243,12 @@ describe("DynamicFieldView", () => {
       '{"title":"Original","other":{"nested":true},"body":"<p>Body</p>"}'
     );
     const unsupported = [
-      { id: "other", dataType: { number: {} } },
-      { id: "title", dataType: { markdown: {} } },
+      { id: "other", dataType: { number: {} }, audience: "editorial" as const },
+      {
+        id: "title",
+        dataType: { markdown: {} },
+        audience: "editorial" as const,
+      },
     ];
     editor.dynamicView.setSchema([
       unsupported[0],
@@ -266,7 +279,9 @@ describe("DynamicFieldView", () => {
 
   it("treats a schema containing only unsupported types as empty", () => {
     const editor = setup('{"other":');
-    editor.dynamicView.setSchema([{ id: "other", dataType: { number: {} } }]);
+    editor.dynamicView.setSchema([
+      { id: "other", dataType: { number: {} }, audience: "editorial" },
+    ]);
     expect(editor.dynamicView.fields).toEqual([]);
     expect(editor.getData()?.customData).toBe('{"other":');
   });
@@ -292,12 +307,18 @@ describe("DynamicFieldView", () => {
       editor.dynamicView.setSchema([definitions[0], definitions[0]])
     ).toThrow("duplicate");
     expect(() =>
-      editor.dynamicView.setSchema([{ id: "number", dataType: { text: {} } }])
+      editor.dynamicView.setSchema([
+        { id: "number", dataType: { text: {} }, audience: "editorial" },
+      ])
     ).toThrow("must contain a string");
     editor.dynamicView.setSchema(definitions);
     expect(() =>
       editor.dynamicView.setSchema([
-        { id: "title", dataType: { richText: {} } },
+        {
+          id: "title",
+          dataType: { richText: {} },
+          audience: "editorial",
+        },
       ])
     ).toThrow("Cannot change the type");
     expect(editor.dynamicView.fields[0].value).toBe("Original");
@@ -306,9 +327,17 @@ describe("DynamicFieldView", () => {
   it("rejects malformed dataType configurations", () => {
     const editor = setup();
     const invalidDefinitions = ([
-      { id: "missing-type", dataType: {} },
-      { id: "multiple-types", dataType: { text: {}, richText: {} } },
-      { id: "invalid-default", dataType: { text: { defaultValue: 1 } } },
+      { id: "missing-type", dataType: {}, audience: "editorial" },
+      {
+        id: "multiple-types",
+        dataType: { text: {}, richText: {} },
+        audience: "editorial",
+      },
+      {
+        id: "invalid-default",
+        dataType: { text: { defaultValue: 1 } },
+        audience: "editorial",
+      },
     ] as unknown) as DynamicFieldDefinition[];
     expect(() => editor.dynamicView.setSchema(invalidDefinitions)).toThrow(
       "Invalid or duplicate dynamic field definition"
@@ -318,12 +347,19 @@ describe("DynamicFieldView", () => {
   it("rejects unrecognized audiences without replacing the existing schema", () => {
     const editor = setup();
     editor.dynamicView.setSchema(definitions);
-    const invalid = JSON.parse(
-      '{"id":"other","dataType":{"text":{}},"audience":"unknown"}'
-    ) as DynamicFieldDefinition;
-    expect(() => editor.dynamicView.setSchema([invalid])).toThrow(
-      "Invalid or duplicate dynamic field definition"
-    );
+    const invalid = [
+      JSON.parse(
+        '{"id":"other","dataType":{"text":{}},"audience":"unknown"}'
+      ) as DynamicFieldDefinition,
+      JSON.parse(
+        '{"id":"missing","dataType":{"text":{}}}'
+      ) as DynamicFieldDefinition,
+    ];
+    invalid.forEach((definition) => {
+      expect(() => editor.dynamicView.setSchema([definition])).toThrow(
+        "Invalid or duplicate dynamic field definition"
+      );
+    });
     expect(editor.dynamicView.fields.map(({ name }) => name)).toEqual([
       "title",
       "body",
@@ -333,9 +369,9 @@ describe("DynamicFieldView", () => {
   it("supports ids that overlap with Object.prototype", () => {
     const editor = setup('{"__proto__":"A","constructor":"B"}');
     editor.dynamicView.setSchema([
-      { id: "__proto__", dataType: { text: {} } },
-      { id: "constructor", dataType: { text: {} } },
-      { id: "toString", dataType: { text: {} } },
+      { id: "__proto__", dataType: { text: {} }, audience: "editorial" },
+      { id: "constructor", dataType: { text: {} }, audience: "editorial" },
+      { id: "toString", dataType: { text: {} }, audience: "editorial" },
     ]);
     editor.dynamicView.fields[0].update("Changed");
     expect(JSON.parse(editor.getData()?.customData ?? "")).toEqual(

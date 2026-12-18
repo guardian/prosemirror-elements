@@ -138,7 +138,7 @@ export const DynamicFieldsView = ({
 
   const entries = schema.map((definition, index) => ({ definition, index }));
   const editorialFields = entries.filter(
-    ({ definition }) => definition.audience !== "atom-developer"
+    ({ definition }) => definition.audience === "editorial"
   );
   const developerFields = entries.filter(
     ({ definition }) => definition.audience === "atom-developer"

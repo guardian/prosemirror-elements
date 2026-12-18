@@ -252,6 +252,7 @@ export const elements = {
                   name: "Details",
                   description:
                     "A rich-text field defined by the mocked schema.",
+                  audience: "editorial",
                 },
                 {
                   id: "developerNotes",
