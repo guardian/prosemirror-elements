@@ -1,7 +1,7 @@
 import type { SerializedStyles } from "@emotion/react";
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { background } from "@guardian/src-foundations";
+import { background, space } from "@guardian/src-foundations";
 import { body, textSans } from "@guardian/src-foundations/typography";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
@@ -46,6 +46,14 @@ const RawInput = styled.textarea`
   width: 100%;
   padding: 8px;
   resize: vertical;
+`;
+
+const Container = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${space[3]}px;
+  border-left: 2px solid #cccccc;
+  padding-left: ${space[3]}px;
 `;
 
 const Details = styled.details`
@@ -188,7 +196,7 @@ export const DynamicFieldsView = ({
     });
 
   return (
-    <>
+    <Container>
       {validationErrors}
       {renderFields(editorialFields)}
       {developerFields.length > 0 && (
@@ -197,6 +205,6 @@ export const DynamicFieldsView = ({
           {renderFields(developerFields)}
         </Details>
       )}
-    </>
+    </Container>
   );
 };
