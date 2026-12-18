@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { brand, neutral } from "@guardian/source/foundations";
+import { neutral, palette } from "@guardian/source/foundations";
 import { SvgInfoRound } from "@guardian/source/react-components";
 import React, { useEffect, useState } from "react";
 import { usePopper } from "react-popper";
@@ -64,7 +64,7 @@ const TooltipBox = styled.div`
     margin: 10px;
   }
   a {
-    color: ${brand[800]};
+    color: ${palette.brand[800]};
   }
   opacity: 0;
   transition: opacity ${fadeDuration}ms;

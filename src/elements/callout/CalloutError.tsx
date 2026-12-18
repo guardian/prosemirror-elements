@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { space, text } from "@guardian/source/foundations";
+import { palette, space } from "@guardian/source/foundations";
 import { SvgAlertRound } from "@guardian/source/react-components";
 import { Error } from "../../editorial-source-components/Error";
 import { CalloutTableHeader } from "./CalloutTable";
@@ -14,7 +14,7 @@ const error = css`
   align-items: center;
   svg {
     height: 20px;
-    fill: ${text.error};
+    fill: ${palette.error[400]};
     margin-right: ${space[1]}px;
   }
   a {
