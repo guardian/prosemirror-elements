@@ -1,12 +1,16 @@
 import {
   fireEvent,
+  getAllByText,
   getByLabelText,
   getByText,
   waitFor,
 } from "@testing-library/dom";
 import { act } from "@testing-library/react";
 import { createDynamicField } from "../../../plugin/fieldViews/DynamicFieldView";
-import type { DynamicFieldDefinition } from "../../../plugin/fieldViews/DynamicFieldView";
+import type {
+  DynamicFieldDefinition,
+  DynamicFieldSchemaDefinition,
+} from "../../../plugin/fieldViews/DynamicFieldView";
 import { createEditorWithElements } from "../../../plugin/helpers/test";
 import { createReactElementSpec } from "../createReactElementSpec";
 import { DynamicFieldsView } from "../DynamicFieldsView";
@@ -37,6 +41,88 @@ const CustomHeading = ({
 );
 
 describe("DynamicFieldsView", () => {
+  it("shows unsupported fields in schema order and their respective audience groups", async () => {
+    const mixedSchema: DynamicFieldSchemaDefinition[] = [
+      { id: "dev", dataType: { number: {} }, audience: "atom-developer" },
+      {
+        id: "unsupported",
+        name: "Unsupported",
+        description: "Help for unsupported",
+        dataType: { image: {} },
+      },
+      { id: "title", name: "Title", dataType: { text: {} } },
+      { id: "other", dataType: { boolean: {} } },
+    ];
+    const element = createReactElementSpec({
+      fieldDescriptions: { customData: createDynamicField() },
+      component: ({ fields }) => (
+        <DynamicFieldsView
+          field={fields.customData}
+          schema={mixedSchema}
+          headingComponent={CustomHeading}
+        />
+      ),
+    });
+    const editor = createEditorWithElements({ atom: element });
+    try {
+      act(() => {
+        editor.insertElement({
+          elementName: "atom",
+          values: {
+            customData:
+              '{"dev":42,"unsupported":{"key":true},"title":"Saved","other":false}',
+          },
+        })(editor.view.state, editor.view.dispatch);
+      });
+      await waitFor(() => {
+        expect(
+          getByLabelText(editor.view.dom, "Custom Title").textContent
+        ).toBe("Saved");
+      });
+      const headings = Array.from(
+        editor.view.dom.querySelectorAll("[data-testid=custom-heading]")
+      );
+      expect(headings.map((heading) => heading.textContent)).toEqual([
+        "Custom Unsupported",
+        "Custom Title",
+        "Custom other",
+        "Custom dev",
+      ]);
+      expect(headings[0].getAttribute("data-description")).toBe(
+        "Help for unsupported"
+      );
+      const notices = getAllByText(
+        editor.view.dom,
+        "this field type is not yet supported"
+      );
+      expect(notices).toHaveLength(3);
+      expect(headings[0].nextElementSibling).toBe(notices[0]);
+      const details = getByText(editor.view.dom, "Developer settings").closest(
+        "details"
+      );
+      expect(details?.open).toBe(false);
+      expect(details?.contains(notices[2])).toBe(true);
+
+      const node = editor.view.state.doc.firstChild;
+      if (!node) {
+        throw new Error("Missing element");
+      }
+      expect(
+        JSON.parse(
+          editor.getElementDataFromNode(node, editor.serializer)?.values
+            .customData ?? ""
+        )
+      ).toEqual({
+        dev: 42,
+        unsupported: { key: true },
+        title: "Saved",
+        other: false,
+      });
+    } finally {
+      act(() => editor.view.destroy());
+    }
+  });
+
   it("groups developer fields in a closed disclosure after editorial fields", async () => {
     const groupedSchema: DynamicFieldDefinition[] = [
       { id: "dev1", dataType: { text: {} }, audience: "atom-developer" },

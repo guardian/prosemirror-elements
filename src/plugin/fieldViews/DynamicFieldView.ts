@@ -42,7 +42,9 @@ export type DynamicFieldSchemaDefinition = Omit<
 
 type DynamicFieldType = "text" | "richText";
 
-const isUnsupportedDynamicFieldDataType = (dataType: unknown): boolean => {
+export const isUnsupportedDynamicFieldDataType = (
+  dataType: unknown
+): boolean => {
   if (!dataType || typeof dataType !== "object" || Array.isArray(dataType)) {
     return false;
   }

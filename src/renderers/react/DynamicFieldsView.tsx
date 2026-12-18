@@ -5,6 +5,7 @@ import { background } from "@guardian/src-foundations";
 import { body, textSans } from "@guardian/src-foundations/typography";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
+import { Description } from "../../editorial-source-components/Description";
 import {
   editorInputBorderStyles,
   editorInputFocusWithinStyles,
@@ -13,8 +14,8 @@ import { Error } from "../../editorial-source-components/Error";
 import { Heading } from "../../editorial-source-components/Heading";
 import { Label } from "../../editorial-source-components/Label";
 import { Tooltip } from "../../editorial-source-components/Tooltip";
+import { isUnsupportedDynamicFieldDataType } from "../../plugin/fieldViews/DynamicFieldView";
 import type {
-  DynamicChildField,
   DynamicFieldSchemaDefinition,
   DynamicFieldView,
 } from "../../plugin/fieldViews/DynamicFieldView";
@@ -135,28 +136,43 @@ export const DynamicFieldsView = ({
     );
   }
 
-  const editorialFields = children.filter(
+  const entries = schema.map((definition, index) => ({ definition, index }));
+  const editorialFields = entries.filter(
     ({ definition }) => definition.audience !== "atom-developer"
   );
-  const developerFields = children.filter(
+  const developerFields = entries.filter(
     ({ definition }) => definition.audience === "atom-developer"
   );
-  const renderFields = (fields: DynamicChildField[]) =>
-    fields.map((child) => {
-      const {
-        definition: { name: defName, description },
-        errors,
-        view,
-      } = child;
+  const renderFields = (fields: typeof entries) =>
+    fields.map(({ definition, index }) => {
+      if (isUnsupportedDynamicFieldDataType(definition.dataType)) {
+        const id = `${field.view.getId()}-unsupported-${index}`;
+        return (
+          <div key={id}>
+            <FieldHeading
+              id={id}
+              name={definition.name ?? definition.id}
+              description={definition.description}
+            />
+            <Description id={id}>
+              this field type is not yet supported
+            </Description>
+          </div>
+        );
+      }
+      const child = children.find(({ name }) => name === definition.id);
+      if (!child) {
+        return null;
+      }
+      const { errors, view } = child;
       const id = view.getId();
-      const name = defName ?? child.name;
       return (
         <div key={id}>
           <FieldHeading
             id={id}
-            name={name}
+            name={child.definition.name ?? child.name}
             errors={errors}
-            description={description}
+            description={child.definition.description}
           />
           <FieldComponent
             field={child}

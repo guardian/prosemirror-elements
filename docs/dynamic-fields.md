@@ -44,7 +44,8 @@ and renders editorial fields first, followed by atom-developer fields in a
 collapsed disclosure. Fields without an `audience` are treated as editorial.
 Definition order is preserved within each group. Labels use `name` (or `id`),
 and rich-text children use the existing default rich-text editor.
-Definitions with unsupported data types are ignored; their saved values are
+Definitions with unsupported data types display a field heading, and an
+unsupported-field message instead of an editor; their saved values are
 preserved. Malformed `text` and `richText` configurations remain errors.
 
 When the schema is `undefined`, the renderer provides an editable raw text

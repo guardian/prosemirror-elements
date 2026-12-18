@@ -274,7 +274,10 @@ describe("content atom custom data", () => {
       );
       expect(getByLabelText(editor.view.dom, "body").textContent).toBe("Body");
     });
-    expect(queryByText(editor.view.dom, "Count")).toBeNull();
+    expect(getByText(editor.view.dom, "Count")).toBeTruthy();
+    expect(
+      getByText(editor.view.dom, "this field type is not yet supported")
+    ).toBeTruthy();
     expect(
       queryByText(editor.view.dom, /Invalid or duplicate dynamic field/)
     ).toBeNull();
@@ -288,6 +291,24 @@ describe("content atom custom data", () => {
           .customData ?? ""
       )
     ).toMatchObject({ count: 42 });
+  });
+
+  it("shows a notice for an unsupported-only schema without changing raw data", async () => {
+    const value = '{"count":';
+    const editor = setup([{ id: "count", dataType: { number: {} } }], value);
+    await waitFor(() => {
+      expect(getByText(editor.view.dom, "count")).toBeTruthy();
+      expect(
+        getByText(editor.view.dom, "this field type is not yet supported")
+      ).toBeTruthy();
+    });
+    const node = editor.view.state.doc.firstChild;
+    if (!node) {
+      throw new Error("Element was not created");
+    }
+    expect(
+      editor.getElementDataFromNode(node, editor.serializer)?.values.customData
+    ).toBe(value);
   });
 
   it("shows invalid definitions as an error instead of mounting incorrect fields", async () => {
