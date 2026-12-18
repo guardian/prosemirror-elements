@@ -19,11 +19,9 @@ const SelectWrapper = styled.div<{ display: "block" | "inline" }>`
       ${labelStyles}
       ${({ display }) => display === "block" && `margin-bottom: ${space[2]}px;`}
     }
-    svg {
-      height: ${space[5]}px;
-      top: 3px;
-      position: relative;
-      right: 30px;
+    // hide the select chevron from Source
+    select ~ svg {
+      display: none;
     }
   }
   span {
