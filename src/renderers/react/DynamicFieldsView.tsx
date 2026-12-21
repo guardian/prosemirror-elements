@@ -135,7 +135,7 @@ export const DynamicFieldsView = ({
     return () => clearTimeout(timer);
   }, [field.view, schema, error ? field.value : undefined]);
 
-  if (schema === undefined || error) {
+  if (schema === undefined || schema.length === 0 || error) {
     return (
       <>
         {validationErrors}

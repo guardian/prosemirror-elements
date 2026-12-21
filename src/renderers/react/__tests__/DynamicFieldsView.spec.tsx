@@ -2,6 +2,7 @@ import {
   fireEvent,
   getAllByText,
   getByLabelText,
+  getByRole,
   getByText,
   waitFor,
 } from "@testing-library/dom";
@@ -42,6 +43,29 @@ const CustomHeading = ({
 );
 
 describe("DynamicFieldsView", () => {
+  it("shows the raw input when the schema is empty", () => {
+    const element = createReactElementSpec({
+      fieldDescriptions: { customData: createDynamicField() },
+      component: ({ fields }) => (
+        <DynamicFieldsView field={fields.customData} schema={[]} />
+      ),
+    });
+    const editor = createEditorWithElements({ atom: element });
+    try {
+      act(() => {
+        editor.insertElement({
+          elementName: "atom",
+          values: { customData: '{"title":"Saved"}' },
+        })(editor.view.state, editor.view.dispatch);
+      });
+
+      const input = getByRole<HTMLTextAreaElement>(editor.view.dom, "textbox");
+      expect(input.value).toBe('{"title":"Saved"}');
+    } finally {
+      act(() => editor.view.destroy());
+    }
+  });
+
   it("shows unsupported fields in schema order and their respective audience groups", async () => {
     const mixedSchema: DynamicFieldSchemaDefinition[] = [
       { id: "dev", dataType: { number: {} }, audience: "atom-developer" },

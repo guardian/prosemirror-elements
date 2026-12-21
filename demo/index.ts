@@ -272,6 +272,16 @@ export const elements = {
                   description: "A number field for the atom developer.",
                   audience: "atom-developer",
                 },
+                {
+                  id: "contributors",
+                  dataType: {
+                    list: {},
+                  },
+                  name: "Contributors",
+                  description:
+                    "An unknown data type that should show as unsupported.",
+                  audience: "atom-developer",
+                },
               ],
             },
           },

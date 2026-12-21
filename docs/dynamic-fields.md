@@ -52,10 +52,9 @@ preserved. Malformed `text` and `richText` configurations remain errors.
 When the schema is `undefined`, the renderer provides an editable raw text
 field. Invalid JSON produces a warning but remains editable and is saved
 unchanged. An empty value is allowed. Additional field validators supplied to
-`createDynamicField` run alongside the JSON validator. An empty schema array is a
-defined schema and renders no child fields. If a schema cannot be applied to
-the saved value, the renderer displays the error and keeps the raw field
-available for editing.
+`createDynamicField` run alongside the JSON validator. An empty schema array 
+renders the fallback textarea. If a schema cannot be applied to the saved value, 
+the renderer displays the error and keeps the raw field available for editing.
 
 The external value remains a JSON **string**, for example:
 
