@@ -413,7 +413,7 @@ export class DynamicFieldView extends FieldView<string> {
                 createPlugins: this.description?.createRichTextPlugins,
                 marks: "em strong link strike",
                 validators: [htmlMaxLength(600, undefined, "WARN")],
-                placeholder: "Enter a caption for this media…",
+                placeholder: "Enter text…",
                 attrs: useTyperighterAttrs,
               });
         const view =
