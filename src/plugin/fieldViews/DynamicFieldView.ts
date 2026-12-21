@@ -11,7 +11,6 @@ import { DOMParser, DOMSerializer } from "prosemirror-model";
 import type { Selection } from "prosemirror-state";
 import type { DecorationSource, EditorView } from "prosemirror-view";
 import { useTyperighterAttrs } from "../../elements/helpers/typerighter";
-import { htmlMaxLength } from "../helpers/validation";
 import type { Field } from "../types/Element";
 import type { BaseFieldDescription } from "./FieldView";
 import { FieldContentType, FieldView } from "./FieldView";
@@ -412,7 +411,6 @@ export class DynamicFieldView extends FieldView<string> {
             : createFlatRichTextField({
                 createPlugins: this.description?.createRichTextPlugins,
                 marks: "em strong link strike",
-                validators: [htmlMaxLength(600, undefined, "WARN")],
                 placeholder: "Enter text…",
                 attrs: useTyperighterAttrs,
               });
