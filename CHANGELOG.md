@@ -1,5 +1,11 @@
 # @guardian/prosemirror-elements
 
+## 9.11.1
+
+### Patch Changes
+
+- db042fd: stop adding default values to dynamic fields
+
 ## 9.11.0
 
 ### Minor Changes
