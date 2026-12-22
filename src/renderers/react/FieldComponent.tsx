@@ -3,7 +3,12 @@ import { Editor } from "../../editorial-source-components/Editor";
 import type { FieldView } from "../../plugin/fieldViews/FieldView";
 import type { Field } from "../../plugin/types/Element";
 
-type Props<F extends Field<unknown>> = {
+type RenderableField = Pick<
+  Field<FieldView<unknown>>,
+  "view" | "name" | "errors"
+>;
+
+type Props<F extends RenderableField> = {
   field: F;
   hasValidationErrors: boolean;
   useAlternateStyles?: boolean;
@@ -11,7 +16,7 @@ type Props<F extends Field<unknown>> = {
 
 export const getFieldViewTestId = (name: string) => `FieldView-${name}`;
 
-export const FieldComponent = <F extends Field<FieldView<unknown>>>({
+export const FieldComponent = <F extends RenderableField>({
   field,
   hasValidationErrors,
   useAlternateStyles,

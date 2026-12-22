@@ -23,6 +23,8 @@ export enum FieldContentType {
   REPEATER = "REPEATER",
   // Represents a node that contains nested elements.
   NESTED = "NESTED",
+  // Represents a node whose schema is set dynamically at runtime.
+  DYNAMIC = "DYNAMIC",
 }
 
 /**

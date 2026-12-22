@@ -17,6 +17,7 @@ Modelling non-text content in ProseMirror can be tricky. prosemirror-elements pr
 - Contain user-defined fields that model many different kinds of content, including rich text, plain text, dropdowns, checkboxes, repeating groups, and arbitrary custom data.
 - Are first-class citizens of the ProseMirror schema — nested rich text fields participate fully in collaborative editing, selections, decorations, and marks.
 - Are renderer-agnostic — React bindings are provided as a default, but the core is framework-independent.
+- Support [dynamically defined text and rich-text fields](./docs/dynamic-fields.md) backed by a JSON string.
 
 ![ProseMirror Elements Demo](./docs/assets/prosemirror-elements-demo.gif)
 
@@ -138,4 +139,3 @@ const mySchema = new Schema({
   marks,
 });
 ```
-

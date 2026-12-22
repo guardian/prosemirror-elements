@@ -60,6 +60,7 @@ import {
   sampleComment,
   sampleContentAtom,
   sampleDocument,
+  sampleDynamicContentAtom,
   sampleEmbed,
   sampleForm,
   sampleImage,
@@ -203,20 +204,90 @@ export const elements = {
     checkThirdPartyTracking: mockThirdPartyTracking,
     createCaptionPlugins,
   }),
-  [contentAtomName]: createContentAtomElement(() =>
-    Promise.resolve({
-      title: "Test Atom",
-      defaultHtml: `<div class="atom-Profile">
+  [contentAtomName]: createContentAtomElement(
+    (_: string, id: string) =>
+      Promise.resolve({
+        title: "Test Atom",
+        defaultHtml: `<div class="atom-Profile">
         <p><strong>Test item</strong></p>
         <p><p>-here is a test item</p></p>
         <p><strong>second post</strong></p>
         <p><p>- test</p></p>
       </div>`,
-      isPublished: false,
-      hasUnpublishedChanges: true,
-      embedLink: "https://example.com",
-      editorLink: "https://example.com",
-    })
+        isPublished: false,
+        hasUnpublishedChanges: true,
+        embedLink: "https://example.com",
+        editorLink: "https://example.com",
+        ...(id === sampleDynamicContentAtom.id && {
+          data: {
+            interactive: {
+              customDataDefinitions: [
+                {
+                  id: "heading",
+                  dataType: {
+                    text: {
+                      defaultValue: "Default heading",
+                    },
+                  },
+                  name: "Heading",
+                  description: "A text field defined by the mocked schema.",
+                  audience: "editorial",
+                },
+                {
+                  id: "configuration",
+                  dataType: {
+                    text: {
+                      defaultValue: "standard",
+                    },
+                  },
+                  name: "Configuration",
+                  description: "A setting for the atom developer.",
+                  audience: "atom-developer",
+                },
+                {
+                  id: "details",
+                  dataType: {
+                    richText: {},
+                  },
+                  name: "Details",
+                  description:
+                    "A rich-text field defined by the mocked schema.",
+                  audience: "editorial",
+                },
+                {
+                  id: "developerNotes",
+                  dataType: {
+                    richText: {},
+                  },
+                  name: "Developer notes",
+                  description: "Rich-text notes for the atom developer.",
+                  audience: "atom-developer",
+                },
+                {
+                  id: "developerNumber",
+                  dataType: {
+                    number: {},
+                  },
+                  name: "Developer number",
+                  description: "A number field for the atom developer.",
+                  audience: "atom-developer",
+                },
+                {
+                  id: "contributors",
+                  dataType: {
+                    list: {},
+                  },
+                  name: "Contributors",
+                  description:
+                    "An unknown data type that should show as unsupported.",
+                  audience: "atom-developer",
+                },
+              ],
+            },
+          },
+        }),
+      }),
+    createCaptionPlugins
   ),
   [altStyleElementName]: keyTakeawaysElement,
   [repeaterElementName]: repeaterElement,
@@ -428,6 +499,11 @@ const createEditor = (server: CollabServer) => {
       label: "Interactive atom",
       name: contentAtomName,
       values: sampleInteractiveAtom,
+    },
+    {
+      label: "Dynamic schema atom",
+      name: contentAtomName,
+      values: sampleDynamicContentAtom,
     },
     { label: "Comment", name: commentElementName, values: sampleComment },
     {
