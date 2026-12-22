@@ -1,6 +1,6 @@
 {
   "name": "@guardian/prosemirror-elements",
-  "version": "9.11.0",
+  "version": "9.11.1",
   "main": "dist/cjs/index.js",
   "repository": {
     "url": "git+https://github.com/guardian/prosemirror-elements.git"
