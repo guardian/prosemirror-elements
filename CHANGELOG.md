@@ -1,5 +1,11 @@
 # @guardian/prosemirror-elements
 
+## 9.11.0
+
+### Minor Changes
+
+- 543238d: Add dynamic fields to interactive content atoms
+
 ## 9.10.3
 
 ### Patch Changes
