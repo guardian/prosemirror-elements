@@ -10,7 +10,10 @@ export type { CustomField, Field } from "./plugin/types/Element";
 export type { Options } from "./plugin/fieldViews/DropdownFieldView";
 export type { FieldView } from "./plugin/fieldViews/FieldView";
 export { createTextField } from "./plugin/fieldViews/TextFieldView";
-export { createDynamicField } from "./plugin/fieldViews/DynamicFieldView";
+export {
+  createDynamicField,
+  isUnsupportedDynamicFieldDataType,
+} from "./plugin/fieldViews/DynamicFieldView";
 export type {
   DynamicFieldDataType,
   DynamicFieldDefinition,

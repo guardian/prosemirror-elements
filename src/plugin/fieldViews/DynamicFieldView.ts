@@ -98,17 +98,6 @@ const getDynamicFieldType = (
 const isDynamicFieldAudience = (audience: unknown): boolean =>
   audience === "editorial" || audience === "atom-developer";
 
-const getDynamicFieldDefaultValue = (
-  dataType: DynamicFieldDataType
-): string | undefined => {
-  if ("text" in dataType) {
-    return dataType.text.defaultValue;
-  } else if ("richText" in dataType) {
-    return dataType.richText.defaultValue;
-  }
-  return undefined;
-};
-
 export interface DynamicFieldDescription extends BaseFieldDescription<string> {
   type: "dynamic";
   absentOnEmpty?: boolean;
@@ -364,7 +353,7 @@ export class DynamicFieldView extends FieldView<string> {
           getDynamicFieldType(definition.dataType),
           Object.prototype.hasOwnProperty.call(initialValues, definition.id)
             ? (initialValues[definition.id] as string)
-            : getDynamicFieldDefaultValue(definition.dataType) ?? ""
+            : ""
         )
       );
       const pos = this.getPos() + this.offset + this.node.nodeSize;
