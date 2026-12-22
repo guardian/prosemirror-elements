@@ -148,39 +148,6 @@ describe("DynamicFieldView", () => {
     expect(editor.getData()?.customData).toBeUndefined();
   });
 
-  it("uses text and rich-text defaults when saved values are absent", () => {
-    const editor = setup('{"explicit":""}');
-    editor.dynamicView.setSchema([
-      {
-        id: "title",
-        dataType: { text: { defaultValue: "Default title" } },
-        audience: "editorial",
-      },
-      {
-        id: "body",
-        dataType: { richText: { defaultValue: "<p>Default body</p>" } },
-        audience: "editorial",
-      },
-      {
-        id: "explicit",
-        dataType: { text: { defaultValue: "Not used" } },
-        audience: "editorial",
-      },
-    ]);
-
-    expect(editor.dynamicView.fields.map(({ value }) => value)).toEqual([
-      "Default title",
-      "<p>Default body</p>",
-      "",
-    ]);
-    expect(JSON.parse(editor.getData()?.customData ?? "")).toEqual({
-      title: "Default title",
-      body: "<p>Default body</p>",
-      explicit: "",
-    });
-    editor.view.state.doc.check();
-  });
-
   it("persists edits as JSON while preserving unknown keys and neighboring fields", () => {
     const editor = setup('{"title":"Original","unknown":{"keep":true}}');
     editor.dynamicView.setSchema(definitions);

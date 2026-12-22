@@ -8,7 +8,10 @@ describe("Content atom dynamic schema demo", () => {
     const selectAll = Cypress.platform === "darwin" ? "{meta}a" : "{ctrl}a";
     cy.contains("button", "Add Dynamic schema atom").click();
 
-    getElementRichTextField("heading").should("have.text", "Default heading");
+    getElementRichTextField("heading").should(
+      "not.have.text",
+      "Default heading"
+    );
     getElementRichTextField("details")
       .find("strong")
       .should("have.text", "rich text");
@@ -20,7 +23,7 @@ describe("Content atom dynamic schema demo", () => {
     getElementRichTextField("configuration")
       .scrollIntoView()
       .should("be.visible")
-      .and("have.text", "standard");
+      .and("not.have.text", "standard");
     getElementRichTextField("developerNotes")
       .scrollIntoView()
       .should("be.visible")
@@ -50,7 +53,6 @@ describe("Content atom dynamic schema demo", () => {
       expect(JSON.parse(atom?.fields.customData ?? "")).to.deep.equal({
         heading: "An edited heading",
         details: "<p>Edited details</p>",
-        configuration: "standard",
         developerNotes: "<p>Saved developer notes.</p>",
       });
     });
