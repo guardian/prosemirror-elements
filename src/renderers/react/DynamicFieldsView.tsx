@@ -1,8 +1,12 @@
 import type { SerializedStyles } from "@emotion/react";
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { background, space } from "@guardian/src-foundations";
-import { body, textSans } from "@guardian/src-foundations/typography";
+import {
+  palette,
+  space,
+  textEgyptian15,
+  textSans15,
+} from "@guardian/source/foundations";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import { Description } from "../../editorial-source-components/Description";
@@ -32,7 +36,7 @@ type Props = {
 const emptySchema: readonly DynamicFieldSchemaDefinition[] = [];
 
 export const defaultHeadingStyle = css`
-  ${textSans.small({ fontWeight: "bold", lineHeight: "loose" })}
+  ${textSans15}
   font-family: "Guardian Agate Sans";
   cursor: pointer;
 `;
@@ -40,8 +44,8 @@ export const defaultHeadingStyle = css`
 const RawInput = styled.textarea`
   ${editorInputBorderStyles}
   ${editorInputFocusWithinStyles}
-  ${body.small()}
-  background-color: ${background.primary};
+  ${textEgyptian15}
+  background-color: ${palette.neutral[100]};
   box-sizing: border-box;
   width: 100%;
   padding: 8px;
