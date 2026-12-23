@@ -178,7 +178,7 @@ describe("DynamicFieldView", () => {
     editor.view.dispatch(editor.view.state.tr.insert(0, paragraph));
     expect(titleView.offset).toBe(editor.dynamicView.offset + 1);
     expect(titleView.node.textContent).toBe("Original");
-    titleView.update("Still in the right field");
+    editor.dynamicView.fields[0].update("Still in the right field");
     const element = editor.view.state.doc.child(1);
     expect(
       editor.getElementDataFromNode(element, editor.serializer)?.values
