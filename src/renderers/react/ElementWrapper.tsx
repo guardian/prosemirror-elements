@@ -1,6 +1,5 @@
 import styled from "@emotion/styled";
-import { space } from "@guardian/src-foundations";
-import { neutral } from "@guardian/src-foundations/palette";
+import { palette, space } from "@guardian/source/foundations";
 import type { ReactElement } from "react";
 import React, { useContext, useState } from "react";
 import type { CommandCreator } from "../../plugin/types/Commands";
@@ -64,7 +63,7 @@ const Panel = styled("div")<{
   isSelected: boolean;
 }>`
   position: relative;
-  background-color: ${neutral[97]};
+  background-color: ${palette.neutral[97]};
   padding: ${space[3]}px;
   flex-grow: 1;
   overflow: hidden;
