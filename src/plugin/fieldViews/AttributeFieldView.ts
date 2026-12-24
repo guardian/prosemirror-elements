@@ -63,7 +63,9 @@ export abstract class AttributeFieldView<
     //  - getPos() returns the position directly before the parent node (+1)
     const contentOffset = 1;
     const nodePos = this.getPos() + this.offset + contentOffset;
+    // setNodeMarkup replaces every attribute, so we must keep the existing ones.
     outerTr.setNodeMarkup(nodePos, undefined, {
+      ...outerTr.doc.nodeAt(nodePos)?.attrs,
       fields,
     });
 

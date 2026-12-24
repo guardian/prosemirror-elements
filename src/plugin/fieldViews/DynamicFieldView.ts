@@ -10,136 +10,39 @@ import type {
 import { DOMParser, DOMSerializer } from "prosemirror-model";
 import type { Selection } from "prosemirror-state";
 import type { DecorationSource, EditorView } from "prosemirror-view";
-import { useTyperighterAttrs } from "../../elements/helpers/typerighter";
-import type { Field } from "../types/Element";
-import type { BaseFieldDescription } from "./FieldView";
-import { FieldContentType, FieldView } from "./FieldView";
-import type { RichTextFieldDescription } from "./RichTextFieldView";
+import type { DynamicFieldType } from "../helpers/dynamicField";
 import {
-  createFlatRichTextField,
-  RichTextFieldView,
-} from "./RichTextFieldView";
-import type { TextFieldDescription } from "./TextFieldView";
-import { createTextField, TextFieldView } from "./TextFieldView";
-
-export type DynamicFieldDataType =
-  | { text: { defaultValue?: string } }
-  | { richText: { defaultValue?: string } }
-  | { number: { defaultValue?: number; min?: number; max?: number } }
-  | {
-      enumeration: {
-        options: Array<{ value: string; label: string }>;
-        defaultValue?: string;
-      };
-    }
-  | { boolean: { defaultValue?: boolean } };
-
-export type DynamicFieldDefinition = {
-  id: string;
-  dataType: DynamicFieldDataType;
-  name?: string;
-  description?: string;
-  audience: "editorial" | "atom-developer";
-};
-
-export type DynamicFieldSchemaDefinition = Omit<
+  buildDescriptionFromDataType,
+  buildViewFromDescription,
+  doesNodeAlreadyExist,
+  getDynamicChildValue,
+  getDynamicFieldType,
+  isDynamicFieldAudience,
+  isDynamicFieldDefinition,
+  isUnsupportedDynamicFieldDataType,
+  parseDynamicFieldValue,
+} from "../helpers/dynamicField";
+import type {
+  DynamicChildField,
   DynamicFieldDefinition,
-  "dataType"
-> & { dataType: unknown };
+  DynamicFieldDescription,
+  DynamicFieldSchemaDefinition,
+  SupportedDynamicFieldDescription,
+  SupportedDynamicFieldView,
+} from "./DynamicFieldView.types";
+import { FieldContentType, FieldView } from "./FieldView";
 
-type DynamicFieldType = "text" | "richText";
-
-export const isUnsupportedDynamicFieldDataType = (
-  dataType: unknown
-): boolean => {
-  if (!dataType || typeof dataType !== "object" || Array.isArray(dataType)) {
-    return false;
-  }
-  const keys = Object.keys(dataType);
-  return keys.length === 1 && keys[0] !== "text" && keys[0] !== "richText";
-};
-
-const isSupportedDynamicFieldDataType = (
-  dataType: unknown
-): dataType is DynamicFieldDataType => {
-  if (
-    !dataType ||
-    typeof dataType !== "object" ||
-    Array.isArray(dataType) ||
-    Object.keys(dataType).length !== 1
-  ) {
-    return false;
-  }
-  const [type] = Object.keys(dataType);
-  if (type !== "text" && type !== "richText") {
-    return false;
-  }
-  const options = (dataType as Record<string, unknown>)[type];
-  if (!options || typeof options !== "object" || Array.isArray(options)) {
-    return false;
-  }
-  const optionKeys = Object.keys(options);
-  const defaultValue = (options as { defaultValue?: unknown }).defaultValue;
-  return (
-    optionKeys.every((key) => key === "defaultValue") &&
-    (defaultValue === undefined || typeof defaultValue === "string")
-  );
-};
-
-const isDynamicFieldDefinition = (
-  definition: DynamicFieldSchemaDefinition
-): definition is DynamicFieldDefinition =>
-  isSupportedDynamicFieldDataType(definition.dataType);
-
-const getDynamicFieldType = (
-  dataType: DynamicFieldDataType
-): DynamicFieldType => ("text" in dataType ? "text" : "richText");
-
-const isDynamicFieldAudience = (audience: unknown): boolean =>
-  audience === "editorial" || audience === "atom-developer";
-
-export interface DynamicFieldDescription extends BaseFieldDescription<string> {
-  type: "dynamic";
-  absentOnEmpty?: boolean;
-  createRichTextPlugins?: RichTextFieldDescription["createPlugins"];
-  // Add additional attributes to the field and its child nodes.
-  attrs?: Record<string, AttributeSpec>;
-}
+export type {
+  DynamicChildField,
+  DynamicFieldDataType,
+  DynamicFieldDefinition,
+  DynamicFieldDescription,
+  DynamicFieldSchemaDefinition,
+} from "./DynamicFieldView.types";
 
 export const createDynamicField = (
   options: Omit<DynamicFieldDescription, "type"> = {}
 ): DynamicFieldDescription => ({ ...options, type: "dynamic" });
-
-export type DynamicChildField = Field<TextFieldView | RichTextFieldView> & {
-  definition: DynamicFieldDefinition;
-};
-
-export const parseDynamicFieldValue = (
-  value: string
-): Record<string, unknown> => {
-  if (value === "") {
-    return {};
-  }
-  const parsed: unknown = JSON.parse(value);
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error(
-      "[prosemirror-elements]: A dynamic field value must be a JSON object."
-    );
-  }
-  return parsed as Record<string, unknown>;
-};
-
-export const getDynamicChildValue = (
-  node: Node,
-  serializer: DOMSerializer
-): string => {
-  if (node.attrs.dataType === "text") {
-    return node.textContent;
-  }
-  const dom = document.createElement("div");
-  dom.appendChild(serializer.serializeFragment(node.content));
-  return dom.innerHTML;
-};
 
 export const getDynamicFieldValue = (
   node: Node,
@@ -154,8 +57,12 @@ export const getDynamicFieldValue = (
   node.forEach((child) => {
     const id = child.attrs.id as string;
     if (
-      !Object.prototype.hasOwnProperty.call(initialValues, id) &&
-      child.type.createAndFill(child.attrs)?.content.eq(child.content)
+      doesNodeAlreadyExist(
+        child,
+        initialValues,
+        child.attrs.dataType as string,
+        id
+      )
     ) {
       return;
     }
@@ -166,7 +73,12 @@ export const getDynamicFieldValue = (
       writable: true,
     });
   });
-  return isEqual(values, initialValues) ? initialValue : JSON.stringify(values);
+  console.log("value", values);
+  const toReturn = isEqual(values, initialValues)
+    ? initialValue
+    : JSON.stringify(values);
+  console.log("get dynamicFieldView return", toReturn);
+  return toReturn;
 };
 
 const createChildNode = (
@@ -175,7 +87,9 @@ const createChildNode = (
   dataType: DynamicFieldType,
   value: string
 ) => {
+  console.log("in createChildNode");
   const node = nodeType.createAndFill({ id });
+  console.log("node in createChildNode", node);
   if (!node) {
     throw new Error(
       "[prosemirror-elements]: Could not create a dynamic field."
@@ -186,6 +100,10 @@ const createChildNode = (
       { id },
       value ? nodeType.schema.text(value) : undefined
     );
+  }
+  if (dataType === "boolean") {
+    console.log("excuse me", value);
+    return nodeType.create({ id, fields: value === "true" ? true : false });
   }
   const dom = document.createElement("div");
   dom.innerHTML = value;
@@ -202,6 +120,7 @@ export const getDynamicFieldNodeSpec = (
 ): Record<string, NodeSpec> => {
   const textName = `${nodeName}__text`;
   const richTextName = `${nodeName}__richText`;
+  const booleanName = `${nodeName}__boolean`;
   const childSpec = (dataType: "text" | "richText"): NodeSpec => ({
     group,
     content: dataType === "text" ? "text*" : "paragraph+",
@@ -229,10 +148,39 @@ export const getDynamicFieldNodeSpec = (
       },
     ],
   });
+  // Boolean children are leaf nodes: their value is stored in the `fields`
+  // attribute, as CheckboxFieldView expects, rather than in their content.
+  const booleanSpec: NodeSpec = {
+    group,
+    atom: true,
+    attrs: {
+      ...attrs,
+      id: { default: "" },
+      dataType: { default: "boolean" },
+      fields: { default: false },
+    },
+    toDOM: (node) => [
+      "div",
+      {
+        "data-pme-dynamic-child": booleanName,
+        "data-id": node.attrs.id as string,
+        fields: JSON.stringify(node.attrs.fields),
+      },
+    ],
+    parseDOM: [
+      {
+        tag: `div[data-pme-dynamic-child="${booleanName}"]`,
+        getAttrs: (dom) => ({
+          id: dom.getAttribute("data-id"),
+          fields: dom.getAttribute("fields") === "true",
+        }),
+      },
+    ],
+  };
   return {
     [nodeName]: {
       group,
-      content: `(${textName}|${richTextName})*`,
+      content: `(${textName}|${richTextName}|${booleanName})*`,
       attrs: { ...attrs, initialValue: { default: "" } },
       toDOM: (node) => [
         "div",
@@ -253,6 +201,7 @@ export const getDynamicFieldNodeSpec = (
     },
     [textName]: childSpec("text"),
     [richTextName]: childSpec("richText"),
+    [booleanName]: booleanSpec,
   };
 };
 
@@ -315,7 +264,7 @@ export class DynamicFieldView extends FieldView<string> {
       }
       ids.add(definition.id);
       if (
-        Object.prototype.hasOwnProperty.call(initialValues, definition.id) &&
+        Object.hasOwn(initialValues, definition.id) &&
         typeof initialValues[definition.id] !== "string"
       ) {
         throw new Error(
@@ -351,7 +300,7 @@ export class DynamicFieldView extends FieldView<string> {
           ],
           definition.id,
           getDynamicFieldType(definition.dataType),
-          Object.prototype.hasOwnProperty.call(initialValues, definition.id)
+          Object.hasOwn(initialValues, definition.id)
             ? (initialValues[definition.id] as string)
             : ""
         )
@@ -394,33 +343,19 @@ export class DynamicFieldView extends FieldView<string> {
       let field = this.children.get(id);
       if (!field || field.view.node.type !== child.type) {
         field?.view.destroy();
-        const description: TextFieldDescription | RichTextFieldDescription =
-          getDynamicFieldType(definition.dataType) === "text"
-            ? createTextField()
-            : createFlatRichTextField({
-                createPlugins: this.description?.createRichTextPlugins,
-                marks: "em strong link strike",
-                placeholder: "Enter text…",
-                attrs: useTyperighterAttrs,
-              });
-        const view =
-          description.type === "text"
-            ? new TextFieldView(
-                child,
-                this.outerView,
-                this.getPos,
-                childOffset,
-                decorations,
-                description
-              )
-            : new RichTextFieldView(
-                child,
-                this.outerView,
-                this.getPos,
-                childOffset,
-                decorations,
-                description
-              );
+        const description: SupportedDynamicFieldDescription = buildDescriptionFromDataType(
+          getDynamicFieldType(definition.dataType),
+          this.description
+        );
+        const view: SupportedDynamicFieldView = buildViewFromDescription(
+          description,
+          child,
+          this.outerView,
+          this.getPos,
+          childOffset,
+          decorations
+        );
+
         field = {
           name: id,
           definition,
@@ -433,7 +368,7 @@ export class DynamicFieldView extends FieldView<string> {
               child.type,
               id,
               child.attrs.dataType as DynamicFieldType,
-              value
+              String(value)
             );
             const pos = this.getPos() + view.offset + 2;
             this.outerView.dispatch(
@@ -474,14 +409,13 @@ export class DynamicFieldView extends FieldView<string> {
   }
 
   public update(value: string) {
+    console.log("Updating dynamic field with value:", value);
     const values = parseDynamicFieldValue(value);
     const serializer = DOMSerializer.fromSchema(this.node.type.schema);
     const children: Node[] = [];
     this.node.forEach((child) => {
       const id = child.attrs.id as string;
-      const childValue = Object.prototype.hasOwnProperty.call(values, id)
-        ? values[id]
-        : "";
+      const childValue = Object.hasOwn(values, id) ? values[id] : "";
       if (typeof childValue !== "string") {
         throw new Error(
           `[prosemirror-elements]: Dynamic field "${id}" must contain a string.`

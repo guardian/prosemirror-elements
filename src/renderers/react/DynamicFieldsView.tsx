@@ -5,6 +5,7 @@ import { background, space } from "@guardian/src-foundations";
 import { body, textSans } from "@guardian/src-foundations/typography";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
+import { isUnsupportedDynamicFieldDataType } from "../..";
 import { Description } from "../../editorial-source-components/Description";
 import {
   editorInputBorderStyles,
@@ -14,11 +15,8 @@ import { Error } from "../../editorial-source-components/Error";
 import { Heading } from "../../editorial-source-components/Heading";
 import { Label } from "../../editorial-source-components/Label";
 import { Tooltip } from "../../editorial-source-components/Tooltip";
-import { isUnsupportedDynamicFieldDataType } from "../../plugin/fieldViews/DynamicFieldView";
-import type {
-  DynamicFieldSchemaDefinition,
-  DynamicFieldView,
-} from "../../plugin/fieldViews/DynamicFieldView";
+import type { DynamicFieldView } from "../../plugin/fieldViews/DynamicFieldView";
+import type { DynamicFieldSchemaDefinition } from "../../plugin/fieldViews/DynamicFieldView.types";
 import type { Field } from "../../plugin/types/Element";
 import { FieldComponent } from "./FieldComponent";
 
@@ -177,6 +175,7 @@ export const DynamicFieldsView = ({
       if (!child) {
         return null;
       }
+
       const { errors, view } = child;
       const id = view.getId();
       return (

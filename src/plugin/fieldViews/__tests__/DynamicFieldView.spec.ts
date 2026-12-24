@@ -1,14 +1,20 @@
 import { collab, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { undo } from "prosemirror-history";
-import { DOMParser, DOMSerializer } from "prosemirror-model";
+import { DOMParser, DOMSerializer, Schema } from "prosemirror-model";
 import type { AttributeSpec } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { DecorationSet, EditorView } from "prosemirror-view";
 import { createElementSpec } from "../../elementSpec";
 import { createEditorWithElements } from "../../helpers/test";
-import { createDynamicField, DynamicFieldView } from "../DynamicFieldView";
+import { CheckboxFieldView } from "../CheckboxFieldView";
+import {
+  createDynamicField,
+  DynamicFieldView,
+  getDynamicFieldNodeSpec,
+} from "../DynamicFieldView";
 import type { DynamicFieldDefinition } from "../DynamicFieldView";
-import { createTextField } from "../TextFieldView";
+import { RichTextFieldView } from "../RichTextFieldView";
+import { createTextField, TextFieldView } from "../TextFieldView";
 
 const definitions: DynamicFieldDefinition[] = [
   {
@@ -67,6 +73,67 @@ const setup = (
 
 afterEach(() => {
   editors.splice(0).forEach((view) => view.destroy());
+});
+
+describe("getDynamicFieldNodeSpec", () => {
+  const schema = new Schema({
+    nodes: {
+      doc: { content: "custom" },
+      text: {},
+      paragraph: { content: "text*" },
+      ...getDynamicFieldNodeSpec("custom", "field", {
+        customAttr: { default: "default" },
+      }),
+    },
+  });
+
+  const roundTrip = (fields: boolean) => {
+    const doc = schema.nodes.doc.create(
+      undefined,
+      schema.nodes.custom.create(
+        undefined,
+        schema.nodes.custom__boolean.create({ id: "isLive", fields })
+      )
+    );
+    const dom = document.createElement("div");
+    dom.appendChild(
+      DOMSerializer.fromSchema(schema).serializeFragment(doc.content)
+    );
+    return { doc, parsed: DOMParser.fromSchema(schema).parse(dom) };
+  };
+
+  it("should create an unchecked boolean child when no value is given", () => {
+    const child = schema.nodes.custom__boolean.create({ id: "isLive" });
+    expect(child.isLeaf).toBe(true);
+    expect(child.attrs).toEqual({
+      customAttr: "default",
+      id: "isLive",
+      dataType: "boolean",
+      fields: false,
+    });
+  });
+
+  it("should allow boolean children alongside text and rich text children", () => {
+    const node = schema.nodes.custom.create(undefined, [
+      schema.nodes.custom__text.create({ id: "title" }),
+      schema.nodes.custom__boolean.create({ id: "isLive" }),
+      schema.nodes.custom__richText.create(
+        { id: "body" },
+        schema.nodes.paragraph.create()
+      ),
+    ]);
+    expect(() => node.check()).not.toThrow();
+  });
+
+  it("should round-trip a boolean child through the DOM when it is checked", () => {
+    const { doc, parsed } = roundTrip(true);
+    expect(parsed.toJSON()).toEqual(doc.toJSON());
+  });
+
+  it("should round-trip a boolean child through the DOM when it is unchecked", () => {
+    const { doc, parsed } = roundTrip(false);
+    expect(parsed.toJSON()).toEqual(doc.toJSON());
+  });
 });
 
 describe("DynamicFieldView", () => {
@@ -139,6 +206,36 @@ describe("DynamicFieldView", () => {
     editor.view.state.doc.check();
   });
 
+  it("should create a text view when the data type is text", () => {
+    const editor = setup();
+    editor.dynamicView.setSchema([
+      { id: "title", dataType: { text: {} }, audience: "editorial" },
+    ]);
+    const [field] = editor.dynamicView.fields;
+    expect(field.description.type).toBe("text");
+    expect(field.view).toBeInstanceOf(TextFieldView);
+  });
+
+  it("should create a rich text view when the data type is richText", () => {
+    const editor = setup();
+    editor.dynamicView.setSchema([
+      { id: "body", dataType: { richText: {} }, audience: "editorial" },
+    ]);
+    const [field] = editor.dynamicView.fields;
+    expect(field.description.type).toBe("richText");
+    expect(field.view).toBeInstanceOf(RichTextFieldView);
+  });
+
+  it("should create a checkbox view when the data type is boolean", () => {
+    const editor = setup();
+    editor.dynamicView.setSchema([
+      { id: "isLive", dataType: { boolean: {} }, audience: "editorial" },
+    ]);
+    const [field] = editor.dynamicView.fields;
+    expect(field.description.type).toBe("checkbox");
+    expect(field.view).toBeInstanceOf(CheckboxFieldView);
+  });
+
   it("creates empty fields without adding absent values to customData", () => {
     const editor = setup();
     editor.dynamicView.setSchema(definitions);
@@ -146,6 +243,59 @@ describe("DynamicFieldView", () => {
     expect(editor.dynamicView.fields[0].value).toBe("");
     expect(editor.dynamicView.fields[1].value).toBe("<p></p>");
     expect(editor.getData()?.customData).toBeUndefined();
+  });
+
+  const setupBoolean = (
+    customData = "",
+    attrs?: Record<string, AttributeSpec>
+  ) => {
+    const editor = setup(customData, "Prefix", attrs);
+    editor.dynamicView.setSchema([
+      { id: "isLive", dataType: { boolean: {} }, audience: "editorial" },
+    ]);
+    const setChecked = (checked: boolean) => {
+      const checkbox = editor.dynamicView.fields[0].view.fieldViewElement.querySelector(
+        "input"
+      );
+      if (!checkbox) {
+        throw new Error("Checkbox was not created");
+      }
+      checkbox.checked = checked;
+      checkbox.dispatchEvent(new Event("change"));
+    };
+    return { ...editor, setChecked };
+  };
+
+  it("should keep the field and its other attributes when a checkbox is checked", () => {
+    const editor = setupBoolean("", { customAttr: { default: "default" } });
+    editor.setChecked(true);
+    expect(editor.dynamicView.fields.map(({ value }) => value)).toEqual([
+      "true",
+    ]);
+    expect(editor.dynamicView.node.child(0).attrs).toEqual({
+      customAttr: "default",
+      id: "isLive",
+      dataType: "boolean",
+      fields: true,
+    });
+    editor.view.state.doc.check();
+  });
+
+  it("should not add a boolean to customData when it has not been checked", () => {
+    const editor = setupBoolean();
+    expect(editor.getData()?.customData).toBeUndefined();
+  });
+
+  it("should add a boolean to customData when it is checked", () => {
+    const editor = setupBoolean();
+    editor.setChecked(true);
+    expect(editor.getData()?.customData).toBe('{"isLive":"true"}');
+  });
+
+  it("should keep a boolean in customData when a saved value is unchecked", () => {
+    const editor = setupBoolean('{"isLive":"true"}');
+    editor.setChecked(false);
+    expect(editor.getData()?.customData).toBe('{"isLive":"false"}');
   });
 
   it("persists edits as JSON while preserving unknown keys and neighboring fields", () => {
@@ -178,7 +328,7 @@ describe("DynamicFieldView", () => {
     editor.view.dispatch(editor.view.state.tr.insert(0, paragraph));
     expect(titleView.offset).toBe(editor.dynamicView.offset + 1);
     expect(titleView.node.textContent).toBe("Original");
-    titleView.update("Still in the right field");
+    editor.dynamicView.fields[0].update("Still in the right field");
     const element = editor.view.state.doc.child(1);
     expect(
       editor.getElementDataFromNode(element, editor.serializer)?.values
