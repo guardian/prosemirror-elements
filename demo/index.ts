@@ -264,6 +264,15 @@ export const elements = {
                   audience: "atom-developer",
                 },
                 {
+                  id: "isLiveData",
+                  dataType: {
+                    boolean: {},
+                  },
+                  name: "Is Live Data",
+                  description: "Checkbox indicating atom data is live",
+                  audience: "editorial",
+                },
+                {
                   id: "developerNumber",
                   dataType: {
                     number: {},
