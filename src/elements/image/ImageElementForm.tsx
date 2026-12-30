@@ -143,7 +143,7 @@ export const createImageElement = (options: ImageElementOptions) => {
                   </Column>
                 </Columns>
                 <Columns>
-                  <Column width={1 / 2}>
+                  <Column>
                     <CustomCheckboxView
                       field={fields.displayCredit}
                       label="Display credit information"
