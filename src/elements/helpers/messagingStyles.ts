@@ -1,6 +1,5 @@
 import { css } from "@emotion/react";
-import { border, space } from "@guardian/src-foundations";
-import { textSans } from "@guardian/src-foundations/typography";
+import { palette, space, textSansBold15 } from "@guardian/source/foundations";
 
 export const conversionMessage = css`
   background-color: #f7ebd4;
@@ -9,7 +8,7 @@ export const conversionMessage = css`
 `;
 
 export const message = css`
-  ${textSans.small({ fontWeight: "bold", lineHeight: "loose" })}
+  ${textSansBold15}
   font-family: "Guardian Agate Sans";
   display: block;
   font-weight: 300;
@@ -23,9 +22,9 @@ export const message = css`
 `;
 
 export const niceColours = css`
-  color: ${border.success};
+  color: ${palette.success[400]};
   svg {
-    fill: ${border.success};
+    fill: ${palette.success[400]};
   }
 `;
 
@@ -37,8 +36,8 @@ export const warningColours = css`
 `;
 
 export const naughtyColours = css`
-  color: ${border.error};
+  color: ${palette.error[400]};
   svg {
-    fill: ${border.error};
+    fill: ${palette.error[400]};
   }
 `;

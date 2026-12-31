@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { neutral, space } from "@guardian/src-foundations";
+import { neutral, space } from "@guardian/source/foundations";
 import { Description } from "./Description";
 import { Error } from "./Error";
 import { Heading } from "./Heading";

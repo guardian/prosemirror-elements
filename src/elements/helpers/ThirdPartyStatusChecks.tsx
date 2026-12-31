@@ -1,4 +1,4 @@
-import { SvgAlertTriangle, SvgTickRound } from "@guardian/src-icons";
+import { SvgAlertRound, SvgTickRound } from "@guardian/source/react-components";
 import debounce from "lodash/debounce";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -33,7 +33,7 @@ const TrackingChecker = (props: StatusProps) => {
   const centralProduction = "mailto:central.production@guardian.co.uk";
   return elementDoesTrack(props.trackingStatus) ? (
     <p css={[message, naughtyColours]}>
-      <SvgAlertTriangle />
+      <SvgAlertRound />
       This element tracks readers, so it may not be visible by default in
       future.
       <br />
@@ -60,7 +60,7 @@ const UnsupportedPlatforms = (props: PlatformProps) => {
   if (unsupportedPlatforms.length > 0 && props.isMandatory) {
     return (
       <p css={[message, warningColours]}>
-        <SvgAlertTriangle />
+        <SvgAlertRound />
         This element will not be available on all platforms.
         <br />
         Making it required will mean this article won't be published to:

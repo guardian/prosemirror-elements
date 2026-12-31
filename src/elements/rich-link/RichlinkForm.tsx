@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { SvgAlertTriangle } from "@guardian/src-icons";
+import { SvgAlertRound } from "@guardian/source/react-components";
 import React from "react";
 import { FieldLayoutVertical } from "../../editorial-source-components/FieldLayout";
 import { createReactElementSpec } from "../../renderers/react/createReactElementSpec";
@@ -41,7 +41,7 @@ export const richlinkElement = createReactElementSpec({
       />
       {fields.draftReference.value ? (
         <div css={warningStyle}>
-          <SvgAlertTriangle />
+          <SvgAlertRound />
           This rich link references unpublished content. It will not appear
           until the target has been published.
         </div>

@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { neutral, space, text } from "@guardian/src-foundations";
+import { neutral, palette, space } from "@guardian/source/foundations";
 import { Button } from "../../editorial-source-components/Button";
 import { DemoFieldWrapper } from "../../editorial-source-components/DemoFieldWrapper";
 import { Label } from "../../editorial-source-components/Label";
@@ -43,7 +43,7 @@ const descriptionStyle = css`
     height: ${space[24]}px;
     min-height: ${space[12]}px;
     a {
-      color: ${text.anchorPrimary};
+      color: ${palette.focus[400]};
     }
   }
 `;

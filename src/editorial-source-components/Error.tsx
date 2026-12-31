@@ -1,14 +1,13 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { text } from "@guardian/src-foundations";
-import { textSans } from "@guardian/src-foundations/typography";
+import { palette, textSans12, textSans15 } from "@guardian/source/foundations";
 
 export const errorStyles = css`
-  ${textSans.small({ lineHeight: "loose" })}
+  ${textSans15}
   font-family: "Guardian Agate Sans";
   text-transform: none;
   display: block;
-  color: ${text.error};
+  color: ${palette.error[400]};
   user-select: none;
 `;
 
@@ -17,7 +16,7 @@ export const Error = styled.div<{ useAlternateStyles?: boolean }>`
   ${({ useAlternateStyles }) =>
     useAlternateStyles
       ? `
-    ${textSans.xxsmall({ lineHeight: "loose" })};
+    ${textSans12};
     font-family: "Guardian Agate Sans";
   `
       : undefined}

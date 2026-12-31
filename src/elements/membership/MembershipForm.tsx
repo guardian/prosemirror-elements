@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { space } from "@guardian/src-foundations";
+import { space } from "@guardian/source/foundations";
 import React from "react";
 import { DemoInputHeading } from "../../editorial-source-components/DemoInputHeading";
 import { FieldLayoutVertical } from "../../editorial-source-components/FieldLayout";

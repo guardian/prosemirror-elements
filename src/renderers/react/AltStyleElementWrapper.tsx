@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { space } from "@guardian/src-foundations";
+import { space } from "@guardian/source/foundations";
 import type { ReactElement } from "react";
 import type { CommandCreator } from "../../plugin/types/Commands";
 import { noSelectionHighlighting, Overlay } from "./ElementWrapper";

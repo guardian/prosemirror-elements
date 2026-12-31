@@ -1,8 +1,8 @@
 import { css } from "@emotion/react";
-import { neutral } from "@guardian/src-foundations/palette";
+import { palette } from "@guardian/source/foundations";
 
 export const inputBorder = css`
-  border: 1px solid ${neutral[86]};
+  border: 1px solid ${palette.neutral[86]};
   :active {
     border-width: 1px;
   }
