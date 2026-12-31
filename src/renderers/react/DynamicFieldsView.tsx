@@ -5,7 +5,7 @@ import {
   palette,
   space,
   textEgyptian15,
-  textSans15,
+  textSansBold15,
 } from "@guardian/source/foundations";
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
@@ -36,7 +36,7 @@ type Props = {
 const emptySchema: readonly DynamicFieldSchemaDefinition[] = [];
 
 export const defaultHeadingStyle = css`
-  ${textSans15}
+  ${textSansBold15}
   font-family: "Guardian Agate Sans";
   cursor: pointer;
 `;
